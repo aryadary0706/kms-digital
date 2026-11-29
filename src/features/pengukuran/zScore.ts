@@ -68,10 +68,7 @@ function findByBulan(dataset: any[], umurBulan: number) {
 }
 
 export function roundPbToHalfStep(tinggi: number): number {
-  const frac = tinggi - Math.floor(tinggi);
-  if (frac === 0.5) return tinggi;
-  if (frac < 0.5) return Math.floor(tinggi);
-  return Math.floor(tinggi) + 0.5;
+  return Math.round(tinggi * 2) / 2;
 }
 
 function findByPb(dataset: any[], pb: number) {
