@@ -13,7 +13,7 @@ import {
 import { Line } from 'react-chartjs-2';
 import dayjs from 'dayjs';
 import Button from '../../components/ui/Button';
-
+import { useEffect } from 'react';
 import bbPria from '../../json/ZScoreBeratBadanLakiLaki.json';
 import bbPerempuan from '../../json/ZScoreBeratBadanPerempuan.json';
 import tbPria from '../../json/ZScorePanjangBadanLakiLaki.json';
@@ -28,6 +28,17 @@ import bbtbPerempuan60 from '../../json/ZScoreBeratTinggiBadanPerempuan60.json';
 import { monthDiff } from '../../utils/monthDiff';
 import { roundPbToHalfStep } from '../pengukuran/zScore';
 
+function useIsMobile(breakpoint = 640) {
+  const get = () => typeof window !== 'undefined' && window.innerWidth < breakpoint;
+  const [isMobile, setIsMobile] = useState(get);
+  useEffect(() => {
+    const onResize = () => setIsMobile(get());
+    window.addEventListener('resize', onResize);
+    return () => window.removeEventListener('resize', onResize);
+  }, []);
+  return isMobile;
+}
+
 ChartJS.register(
   CategoryScale,
   LinearScale,
@@ -41,54 +52,37 @@ ChartJS.register(
 
 const MONTH_LABELS = Array.from({ length: 61 }, (_, i) => i);
 
-function buildPbLabels(start, end) {
-  const labels = [];
-  let v = start;
-  while (v <= end) {
-    labels.push(v);
-    v += 0.5;
-  }
-  return labels;
-}
-
-const PB_LABELS_24 = buildPbLabels(45.0, 110.0);
-const PB_LABELS_60 = buildPbLabels(65.0, 110.0);
 
 function mapDataByMonth(data, tanggalLahir, field) {
-  const ageIndex = new Set(
-    (data ?? []).map((it) => monthDiff(dayjs(tanggalLahir), dayjs(it.date)))
-  );
-  const result = [];
-  let j = 0;
-  for (let i = 0; i <= 60; i++) {
-    if (ageIndex.has(i) && j < data.length) {
-      result.push(Number(data[j][field]));
-      j++;
-    } else {
-      result.push(null);
-    }
-  }
+  const result = Array(61).fill(null);
+  if (!tanggalLahir) return result;
+  [...(data ?? [])]
+    .sort((a, b) => dayjs(a.date).diff(dayjs(b.date)))
+    .forEach((it) => {
+      const umur = monthDiff(dayjs(tanggalLahir), dayjs(it.date));
+      if (umur >= 0 && umur <= 60 && it[field] != null) {
+        result[umur] = Number(it[field]);
+      }
+    });
   return result;
 }
 
-function mapGiziByPb(data, gender, ageAtFirst) {
-  const pbs = (data ?? []).map((it) => roundPbToHalfStep(Number(it.tinggi)));
-  let ref;
-  if (gender === 'LAKI_LAKI') {
-    ref = ageAtFirst <= 24 ? bbtbPria24 : bbtbPria60;
-  } else {
-    ref = ageAtFirst <= 24 ? bbtbPerempuan24 : bbtbPerempuan60;
-  }
-  const result = [];
-  let j = 0;
-  ref.forEach((item) => {
-    if (j < pbs.length && parseFloat(pbs[j]) === parseFloat(item.pb)) {
-      result.push(Number(data[j].berat));
-      j++;
-    } else {
-      result.push(null);
-    }
-  });
+function mapGiziByPb(data, tanggalLahir, ref, use24) {
+  const index = new Map<number, number>(
+    ref.map((r, i) => [parseFloat(r.pb), i] as [number, number])
+  );
+  const result = Array(ref.length).fill(null);
+  if (!tanggalLahir) return result;
+  [...(data ?? [])]
+    .sort((a, b) => dayjs(a.date).diff(dayjs(b.date)))
+    .forEach((it) => {
+      const umur = monthDiff(dayjs(tanggalLahir), dayjs(it.date));
+      if (umur < 0 || umur > 60) return;
+      if ((umur <= 24) !== use24) return;
+      if (it.tinggi == null || it.berat == null) return;
+      const i = index.get(roundPbToHalfStep(Number(it.tinggi)));
+      if (i != null) result[i] = Number(it.berat);
+    });
   return result;
 }
 
@@ -105,11 +99,7 @@ const SD_BG = {
   MEDIAN: 'rgba(0, 255, 30, 0.5)',
 };
 
-function getPointRadius() {
-  return typeof window !== 'undefined' && window.innerWidth < 640 ? 3 : 5;
-}
-
-function buildAgeDatasets(genderRef, dataPoints) {
+function buildAgeDatasets(genderRef, dataPoints, pointRadius) {
   return [
     {
       data: dataPoints,
@@ -117,7 +107,7 @@ function buildAgeDatasets(genderRef, dataPoints) {
       borderColor: 'black',
       type: 'scatter',
       showLine: false,
-      pointRadius: getPointRadius,
+      pointRadius,
       label: 'Data Anak',
     },
     { data: genderRef.map((d) => d.SD3neg), borderColor: SD_COLORS.SD3, backgroundColor: SD_BG.SD3, type: 'line', label: 'SD -3' },
@@ -170,52 +160,49 @@ function ageChartOptions(yLabel, unit, shortLabel, xTickLimit) {
 export default function ChartWHO({ anak, pengukuran }) {
   const [tab, setTab] = useState('BB');
 
-  const isMobile =
-    typeof window !== 'undefined' && window.innerWidth < 640;
+  const isMobile = useIsMobile();
   const xTickLimit = isMobile ? 12 : 61;
-
+  const pointRadius = isMobile ? 3 : 5
   const gender = anak?.gender;
   const tanggalLahir = anak?.tanggal_lahir;
 
-  const ageAtFirst =
-    !tanggalLahir || !pengukuran?.[0]?.date
-      ? 0
-      : monthDiff(dayjs(tanggalLahir), dayjs(pengukuran[0].date));
+  const latest = [...(pengukuran ?? [])].sort((a, b) =>
+    dayjs(b.date).diff(dayjs(a.date))
+  )[0];
+  const ageLatest =
+    latest && tanggalLahir ? monthDiff(dayjs(tanggalLahir), dayjs(latest.date)) : 0;
+  const use24 = ageLatest <= 24;
+
+  const xName = use24 ? 'Panjang Badan' : 'Tinggi Badan';
+
+  const refGizi = gender === 'LAKI_LAKI' ? use24 ? bbtbPria24 : bbtbPria60 : use24 ? bbtbPerempuan24 : bbtbPerempuan60;
+
+  const pbLabels = refGizi.map((r) => parseFloat(r.pb));
 
   const dataBB = mapDataByMonth(pengukuran, tanggalLahir, 'berat');
   const dataTB = mapDataByMonth(pengukuran, tanggalLahir, 'tinggi');
   const dataLK = mapDataByMonth(pengukuran, tanggalLahir, 'lingkar_kepala');
-  const dataGizi = mapGiziByPb(pengukuran, gender, ageAtFirst);
+  const dataGizi = mapGiziByPb(pengukuran, tanggalLahir, refGizi, use24);
 
   const refBB = gender === 'LAKI_LAKI' ? bbPria : bbPerempuan;
   const refTB = gender === 'LAKI_LAKI' ? tbPria : tbPerempuan;
   const refLK = gender === 'LAKI_LAKI' ? lkPria : lkPerempuan;
 
-  const refGizi =
-    gender === 'LAKI_LAKI'
-      ? ageAtFirst <= 24
-        ? bbtbPria24
-        : bbtbPria60
-      : ageAtFirst <= 24
-      ? bbtbPerempuan24
-      : bbtbPerempuan60;
-  const pbLabels = ageAtFirst <= 24 ? PB_LABELS_24 : PB_LABELS_60;
-
   const charts = {
     BB: {
-      data: { labels: MONTH_LABELS, datasets: buildAgeDatasets(refBB, dataBB) },
+      data: { labels: MONTH_LABELS, datasets: buildAgeDatasets(refBB, dataBB, pointRadius) },
       options: ageChartOptions('Berat Badan', 'kg', 'Berat', xTickLimit),
     },
     TB: {
-      data: { labels: MONTH_LABELS, datasets: buildAgeDatasets(refTB, dataTB) },
+      data: { labels: MONTH_LABELS, datasets: buildAgeDatasets(refTB, dataTB, pointRadius) },
       options: ageChartOptions('Tinggi Badan', 'cm', 'Tinggi', xTickLimit),
     },
     LK: {
-      data: { labels: MONTH_LABELS, datasets: buildAgeDatasets(refLK, dataLK) },
+      data: { labels: MONTH_LABELS, datasets: buildAgeDatasets(refLK, dataLK, pointRadius) },
       options: ageChartOptions('Lingkar Kepala', 'cm', 'Lingkar Kepala', xTickLimit),
     },
     Gizi: {
-      data: { labels: pbLabels, datasets: buildAgeDatasets(refGizi, dataGizi) },
+      data: { labels: pbLabels, datasets: buildAgeDatasets(refGizi, dataGizi, pointRadius) },
       options: {
         responsive: true,
         maintainAspectRatio: false,
@@ -225,10 +212,10 @@ export default function ChartWHO({ anak, pengukuran }) {
             ticks: { font: { size: 12 }, precision: 1 },
           },
           x: {
-            title: { display: true, text: 'Panjang Badan (cm)', font: { size: 14 } },
+            title: { display: true, text: `${xName} (cm)`, font: { size: 14 } },
             ticks: { maxTicksLimit: xTickLimit, autoSkip: true, font: { size: 12 } },
-            min: 45,
-            max: 110,
+            //min: 45,
+            //max: 110,
           },
         },
         elements: { point: { radius: 0, pointStyle: 'circle' } },
@@ -239,12 +226,12 @@ export default function ChartWHO({ anak, pengukuran }) {
             mode: 'nearest',
             intersect: false,
             callbacks: {
-              label: (ctx) => `Berat: ${ctx.parsed.y} kg, Tinggi: ${ctx.parsed.x} cm`,
+              label: (ctx) => `Berat: ${ctx.parsed.y} kg, ${xName}: ${ctx.label} cm`,
             },
           },
           title: {
             display: true,
-            text: 'Berat Badan berdasarkan Panjang Badan',
+            text: `Berat Badan berdasarkan ${xName}`,
             font: { size: 16 },
             padding: { top: 10, bottom: 20 },
           },

@@ -5,6 +5,7 @@ const OPTIONS = [
   { key: 'belum', label: 'Belum diukur' },
   { key: 'perhatian', label: '\u26A0 Perhatian' },
   { key: 'stunting', label: 'Stunting' },
+  { key: 'lebih', label: 'Gizi Lebih' },
   { key: 'kurang', label: 'Kurang' },
   { key: 'obesitas', label: 'Obesitas' },
 ];

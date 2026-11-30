@@ -45,12 +45,13 @@ export default function ModePosyandu() {
     meta: classifyBalita(anak, pengukuranByAnak[anak.id], currentBulan),
   }));
 
-  const counts = {
+    const counts = {
     semua: balitaWithMeta.length,
     belum: balitaWithMeta.filter((x) => !x.meta.sudahDiukur).length,
     perhatian: balitaWithMeta.filter((x) => x.meta.perluPerhatian).length,
     stunting: balitaWithMeta.filter((x) => x.meta.status === 'stunting').length,
     kurang: balitaWithMeta.filter((x) => x.meta.status === 'kurang').length,
+    lebih: balitaWithMeta.filter((x) => x.meta.status === 'lebih').length,
     obesitas: balitaWithMeta.filter((x) => x.meta.status === 'obesitas').length,
   };
 
@@ -61,7 +62,7 @@ export default function ModePosyandu() {
         if (q && !(anak.nama ?? '').toLowerCase().includes(q)) return false;
         if (filter === 'belum') return !meta.sudahDiukur;
         if (filter === 'perhatian') return meta.perluPerhatian;
-        if (filter === 'stunting' || filter === 'kurang' || filter === 'obesitas') {
+        if (filter === 'stunting' || filter === 'kurang' || filter === 'lebih' || filter === 'obesitas') {
           return meta.status === filter;
         }
         return true;
