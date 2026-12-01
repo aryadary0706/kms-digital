@@ -15,7 +15,7 @@ export default defineConfig({
       injectRegister: 'auto',
       includeAssets: ['favicon.ico', 'logo-kota-cimahi.jpeg','logo192.png', 'logo512.png', 'robots.txt'],
       manifest: {
-        name: 'KMS Digital - Posyandu Lebakwangi',
+        name: 'KMS Digital - Cibabat',
         short_name: 'KMS Digital',
         description:
           'Kartu Menuju Sehat Digital untuk Posyandu - pantau pertumbuhan balita, forum tanya jawab, dan laporan kesehatan',
@@ -29,21 +29,21 @@ export default defineConfig({
         categories: ['health', 'medical', 'education'],
         icons: [
           {
-            src: 'logo192.png',
+            src: 'logo-kota-cimahi.jpeg',
             sizes: '192x192',
-            type: 'image/png',
+            type: 'image/jpeg',
             purpose: 'any',
           },
           {
-            src: 'logo512.png',
+            src: 'logo-kota-cimahi.jpeg',
             sizes: '512x512',
-            type: 'image/png',
+            type: 'image/jpeg',
             purpose: 'any',
           },
           {
-            src: 'logo512.png',
+            src: 'logo-kota-cimahi.jpeg',
             sizes: '512x512',
-            type: 'image/png',
+            type: 'image/jpeg',
             purpose: 'maskable',
           },
         ],

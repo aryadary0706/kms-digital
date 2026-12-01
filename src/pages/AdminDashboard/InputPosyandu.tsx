@@ -134,7 +134,7 @@ export default function InputPosyandu() {
     { label: "Total Posyandu", value: rows.length },
     {
       label: "Tersebar di",
-      value: new Set(rows.flatMap((p) => (p.id_desa ? [p.id_desa] : []))).size + " desa",
+      value: new Set(rows.flatMap((p) => (p.id_desa ? [p.id_desa] : []))).size + " kelurahan",
       accent: "neutral",
     },
     {

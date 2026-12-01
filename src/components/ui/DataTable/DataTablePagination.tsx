@@ -1,4 +1,5 @@
 import { paginationRange } from '../../../utils/paginationRange';
+import { ALL_ROWS } from '../../../hooks/useTablePagination';
 
 function PageButton({ children, className = '', active = false, ...rest }) {
   const base = 'relative inline-flex items-center justify-center min-w-[40px] h-[40px] px-[13px] text-body-sm font-medium transition-colors duration-150 disabled:opacity-40 disabled:cursor-not-allowed';
@@ -14,10 +15,15 @@ function PageButton({ children, className = '', active = false, ...rest }) {
 
 export default function DataTablePagination({
   table,
-  pageSizeOptions = [5, 10, 20, 50],
+  pageSizeOptions = [25, 50, 75],
+  pageSize: pageSizeProp = undefined,
+  onPageSizeChange = undefined,
 }) {
   const pageIndex = table.getState().pagination.pageIndex;
-  const pageSize = table.getState().pagination.pageSize;
+  // pageSizeProp bisa berisi ALL_ROWS, sedangkan state TanStack berisi ukuran efektif.
+  const pageSize = pageSizeProp ?? table.getState().pagination.pageSize;
+  const showAll = pageSize === ALL_ROWS;
+  const totalRows = table.getPrePaginationRowModel().rows.length;
   const pageCount = table.getPageCount();
   const canPrev = table.getCanPreviousPage();
   const canNext = table.getCanNextPage();
@@ -25,80 +31,92 @@ export default function DataTablePagination({
   return (
     <div className="pt-[17px] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-[13px]">
       <div className="flex gap-[17px] items-center">
-        <span className="text-body-sm text-graphite">
-          Halaman <span className="font-semibold text-deep-slate">{pageIndex + 1}</span> dari{' '}
-          <span className="font-semibold text-deep-slate">{Math.max(pageCount, 1)}</span>
-        </span>
+        {showAll ? (
+          <span className="text-body-sm text-graphite">
+            Menampilkan semua <span className="font-semibold text-deep-slate">{totalRows}</span> baris
+          </span>
+        ) : (
+          <span className="text-body-sm text-graphite">
+            Halaman <span className="font-semibold text-deep-slate">{pageIndex + 1}</span> dari{' '}
+            <span className="font-semibold text-deep-slate">{Math.max(pageCount, 1)}</span>
+          </span>
+        )}
         <label>
           <span className="sr-only">Item per halaman</span>
           <select
             className="h-[40px] rounded-default border border-light-ash bg-white px-[13px] text-body-sm text-deep-slate focus:outline-none focus:ring-1 focus:ring-primary-500 focus:border-primary-500 transition-colors"
             value={pageSize}
-            onChange={(e) => table.setPageSize(Number(e.target.value))}
+            onChange={(e) => {
+              const size = Number(e.target.value);
+              if (onPageSizeChange) onPageSizeChange(size);
+              else table.setPageSize(size);
+            }}
           >
             {pageSizeOptions.map((size) => (
               <option key={size} value={size}>
-                Tampilkan {size}
+                {size === ALL_ROWS ? 'Tampilkan Semua' : `Tampilkan ${size}`}
               </option>
             ))}
           </select>
         </label>
       </div>
-      <nav
-        className="inline-flex items-center gap-1 rounded-default border border-light-ash overflow-x-auto bg-white max-w-full"
-        aria-label="Pagination"
-      >
-        <PageButton
-          onClick={() => table.setPageIndex(0)}
-          disabled={!canPrev}
-          className="border-r border-light-ash rounded-none"
+      {!showAll && (
+        <nav
+          className="inline-flex items-center gap-1 rounded-default border border-light-ash overflow-x-auto bg-white max-w-full"
+          aria-label="Pagination"
         >
-          <span className="sr-only">First</span>«
-        </PageButton>
-        <PageButton
-          onClick={() => table.previousPage()}
-          disabled={!canPrev}
-          className="border-r border-light-ash rounded-none"
-        >
-          <span className="sr-only">Previous</span>‹
-        </PageButton>
-        {paginationRange(pageIndex + 1, Math.max(pageCount, 1)).map((item, idx) =>
-          item === '...' ? (
-            <span
-              key={`dots-${idx}`}
-              className="inline-flex items-center justify-center min-w-[40px] h-[40px] text-body-sm text-graphite select-none"
-              aria-hidden
-            >
-              …
-            </span>
-          ) : (
-            <PageButton
-              key={item}
-              onClick={() => table.setPageIndex(item - 1)}
-              active={pageIndex === item - 1}
-              aria-current={pageIndex === item - 1 ? 'page' : undefined}
-              aria-label={`Halaman ${item}`}
-              className="border-r border-light-ash rounded-none last-of-type:border-r-0"
-            >
-              {item}
-            </PageButton>
-          )
-        )}
-        <PageButton
-          onClick={() => table.nextPage()}
-          disabled={!canNext}
-          className="border-r border-light-ash rounded-none"
-        >
-          <span className="sr-only">Next</span>›
-        </PageButton>
-        <PageButton
-          onClick={() => table.setPageIndex(pageCount - 1)}
-          disabled={!canNext}
-          className="rounded-none"
-        >
-          <span className="sr-only">Last</span>»
-        </PageButton>
-      </nav>
+          <PageButton
+            onClick={() => table.setPageIndex(0)}
+            disabled={!canPrev}
+            className="border-r border-light-ash rounded-none"
+          >
+            <span className="sr-only">First</span>«
+          </PageButton>
+          <PageButton
+            onClick={() => table.previousPage()}
+            disabled={!canPrev}
+            className="border-r border-light-ash rounded-none"
+          >
+            <span className="sr-only">Previous</span>‹
+          </PageButton>
+          {paginationRange(pageIndex + 1, Math.max(pageCount, 1)).map((item, idx) =>
+            item === '...' ? (
+              <span
+                key={`dots-${idx}`}
+                className="inline-flex items-center justify-center min-w-[40px] h-[40px] text-body-sm text-graphite select-none"
+                aria-hidden
+              >
+                …
+              </span>
+            ) : (
+              <PageButton
+                key={item}
+                onClick={() => table.setPageIndex(item - 1)}
+                active={pageIndex === item - 1}
+                aria-current={pageIndex === item - 1 ? 'page' : undefined}
+                aria-label={`Halaman ${item}`}
+                className="border-r border-light-ash rounded-none last-of-type:border-r-0"
+              >
+                {item}
+              </PageButton>
+            )
+          )}
+          <PageButton
+            onClick={() => table.nextPage()}
+            disabled={!canNext}
+            className="border-r border-light-ash rounded-none"
+          >
+            <span className="sr-only">Next</span>›
+          </PageButton>
+          <PageButton
+            onClick={() => table.setPageIndex(pageCount - 1)}
+            disabled={!canNext}
+            className="rounded-none"
+          >
+            <span className="sr-only">Last</span>»
+          </PageButton>
+        </nav>
+      )}
     </div>
   );
 }

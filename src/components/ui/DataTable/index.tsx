@@ -10,6 +10,7 @@ import {
 import DataTableColumnHeader from './DataTableColumnHeader';
 import DataTablePagination from './DataTablePagination';
 import DataTableToolbar from './DataTableToolbar';
+import { ALL_ROWS } from '../../../hooks/useTablePagination';
 
 interface DataTableProps {
   columns: any[];
@@ -37,8 +38,8 @@ export default function DataTable({
   enableGlobalFilter = true,
   enablePagination = true,
   enableColumnVisibility = true,
-  pageSize = 5,
-  pageSizeOptions = [5, 10, 20, 50],
+  pageSize = 25,
+  pageSizeOptions = [25, 50, 75, ALL_ROWS],
   rowKey,
   searchPlaceholder = 'Cari data...',
   toolbar = null,
@@ -52,6 +53,13 @@ export default function DataTable({
     pageSize,
   });
 
+  // TanStack tidak bisa memakai pageSize 0, jadi mode "Tampilkan Semua" diterjemahkan
+  // menjadi satu halaman seukuran seluruh data. State asli tetap menyimpan ALL_ROWS.
+  const showAll = pagination.pageSize === ALL_ROWS;
+  const tablePagination = showAll
+    ? { pageIndex: 0, pageSize: Math.max(data?.length || 0, 1) }
+    : pagination;
+
   // react-doctor-disable-next-line react-hooks/incompatible-library -- TanStack Table's useReactTable returns non-memoizable functions by design; compiler bailout is expected and harmless here.
   const table = useReactTable({
     data: data || [],
@@ -60,7 +68,7 @@ export default function DataTable({
       sorting: enableSorting ? sorting : [],
       globalFilter: enableGlobalFilter ? globalFilter : '',
       columnVisibility,
-      pagination: enablePagination ? pagination : { pageIndex: 0, pageSize: data?.length || 0 },
+      pagination: enablePagination ? tablePagination : { pageIndex: 0, pageSize: data?.length || 0 },
     },
     onSortingChange: setSorting,
     onGlobalFilterChange: setGlobalFilter,
@@ -148,7 +156,9 @@ export default function DataTable({
       {enablePagination && rows.length > 0 && (
         <DataTablePagination
           table={table}
+          pageSize={pagination.pageSize}
           pageSizeOptions={pageSizeOptions}
+          onPageSizeChange={(size) => setPagination({ pageIndex: 0, pageSize: size })}
         />
       )}
     </div>
