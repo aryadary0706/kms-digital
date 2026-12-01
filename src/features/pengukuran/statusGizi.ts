@@ -2,7 +2,7 @@ export const STATUS = {
   NORMAL: "normal",
   KURANG: "kurang",
   STUNTING: "stunting",
-  GIZI_LEBIH: "lebih", //Label baru mengikuti permenkes no. 2 tahun 2020
+  GIZI_LEBIH: "lebih", 
   OBESITAS: "obesitas",
   UNKNOWN: "unknown",
 };
@@ -69,7 +69,10 @@ export function classifyBBTB(z) {
 }
 
 // Status Gizi 4 tingkat untuk badge (Permenkes No. 2/2020, BB/TB):
-//   Gizi Buruk  z < -3 | Gizi Kurang -3 ≤ z < -2 | Gizi Baik -2 ≤ z ≤ +1 | Gizi Lebih z > +1
+//  Gizi Buruk  z < -3 
+//  Gizi Kurang -3 ≤ z < -2
+//  Gizi Baik -2 ≤ z ≤ +1
+//  Gizi Lebih z > +1
 // (Berisiko gizi lebih, gizi lebih, dan obesitas digabung menjadi Gizi Lebih.)
 export function classifyGizi(z) {
   if (!isZ(z)) return BBTB.UNKNOWN;
@@ -167,11 +170,11 @@ export const INDICATOR_LABEL_BY_TYPE = {
     [BBU.SANGAT_KURANG]: "BB: Sangat Kurang",
     [BBU.KURANG]: "BB: Kurang",
     [BBU.NORMAL]: "BB: Normal",
-    [BBU.LEBIH]: "BB: Risiko Lebih",
+    [BBU.LEBIH]: "BB: Lebih",
   },
   tbu: {
-    [TBU.SANGAT_PENDEK]: "TB: Sangat Pendek",
-    [TBU.PENDEK]: "TB: Pendek",
+    [TBU.SANGAT_PENDEK]: "TB: Severely Stunted",
+    [TBU.PENDEK]: "TB: Stunted",
     [TBU.NORMAL]: "TB: Normal",
     [TBU.TINGGI]: "TB: Tinggi",
   },
@@ -180,12 +183,13 @@ export const INDICATOR_LABEL_BY_TYPE = {
     [LKU.NORMAL]: "LK: Normal",
     [LKU.MAKROSEFALI]: "LK: Makrosefali",
   },
-  // Hasil classifyGizi() (4 tingkat BB/TB).
   gizi: {
     [BBTB.GIZI_BURUK]: "Gizi: Buruk",
     [BBTB.GIZI_KURANG]: "Gizi: Kurang",
     [BBTB.GIZI_BAIK]: "Gizi: Baik",
+    [BBTB.BERISIKO_LEBIH]: "Gizi: Berisiko Lebih",
     [BBTB.GIZI_LEBIH]: "Gizi: Lebih",
+    [BBTB.OBESITAS]: "Gizi: Obesitas",
   },
 };
 
@@ -205,7 +209,7 @@ export const INDICATOR_TONE = {
   [TBU.SANGAT_PENDEK]: "danger",
   [TBU.PENDEK]: "warning",
   [TBU.NORMAL]: "normal",
-  [TBU.TINGGI]: "normal",
+  [TBU.TINGGI]: "warning",
   [BBTB.GIZI_BURUK]: "danger",
   [BBTB.GIZI_KURANG]: "warning",
   [BBTB.GIZI_BAIK]: "normal",
@@ -215,6 +219,7 @@ export const INDICATOR_TONE = {
   [LKU.MIKROSEFALI]: "warning",
   [LKU.NORMAL]: "normal",
   [LKU.MAKROSEFALI]: "warning",
+  // OVERALL STATUS
   [STATUS.STUNTING]: "danger",
   [STATUS.OBESITAS]: "danger",
   [STATUS.GIZI_LEBIH]: 'warning',
@@ -223,11 +228,12 @@ export const INDICATOR_TONE = {
   unknown: "unknown",
 };
 
-// --- Ringkasan status (4 kategori) untuk badge tunggal & distribusi laporan ---
+// --- Ringkasan status (5 kategori) untuk badge tunggal & distribusi laporan ---
 // Sumber tiap kategori mengikuti standar WHO:
 //   STUNTING  ← TB/U  (z < -2)
 //   OBESITAS  ← BB/TB (z > +2)
 //   KURANG    ← BB/TB (z < -2) atau BB/U (z < -2)
+//   LEBIH <- BB/TB ()
 //   LK/U tidak menentukan status gizi.
 export const SEVERITY = {
   [STATUS.STUNTING]: 5,
@@ -238,10 +244,21 @@ export const SEVERITY = {
   [STATUS.UNKNOWN]: 0,
 };
 
+export const STATUS_LABEL = {
+  [STATUS.NORMAL]: "Normal",
+  [STATUS.KURANG]: "Kurang",
+  [STATUS.STUNTING]: "Stunting",
+  [STATUS.GIZI_LEBIH]: 'Lebih',
+  [STATUS.OBESITAS]: "Obesitas",
+  [STATUS.UNKNOWN]: "-",
+};
+
+
 export function overallStatus({
   zScoreBB,
   zScoreTB,
   zScoreGizi,
+  zScoreLK
 }: {
   zScoreBB?: number | null;
   zScoreTB?: number | null;
@@ -310,12 +327,3 @@ export function overallStatusFromStrings({
     SEVERITY[current] > SEVERITY[worst] ? current : worst,
   );
 }
-
-export const STATUS_LABEL = {
-  [STATUS.NORMAL]: "Normal",
-  [STATUS.KURANG]: "Kurang",
-  [STATUS.STUNTING]: "Stunting",
-  [STATUS.GIZI_LEBIH]: 'Gizi Lebih',
-  [STATUS.OBESITAS]: "Obesitas",
-  [STATUS.UNKNOWN]: "-",
-};

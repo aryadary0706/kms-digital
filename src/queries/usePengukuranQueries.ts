@@ -46,6 +46,8 @@ export function useCreatePengukuran(anakId: number | string | undefined) {
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: qk.pengukuran.byAnak(anakId, role) });
       qc.invalidateQueries({ queryKey: qk.laporan.all });
+      // Status gizi di daftar anak (anak.gizi) dihitung backend dari pengukuran terbaru.
+      qc.invalidateQueries({ queryKey: qk.anak.all });
     },
   });
 }
@@ -67,6 +69,8 @@ export function useUpdatePengukuran(anakId: number | string | undefined) {
     onSettled: () => {
       qc.invalidateQueries({ queryKey: qk.pengukuran.byAnak(anakId, role) });
       qc.invalidateQueries({ queryKey: qk.laporan.all });
+      // Status gizi di daftar anak (anak.gizi) dihitung backend dari pengukuran terbaru.
+      qc.invalidateQueries({ queryKey: qk.anak.all });
     },
   });
 }
@@ -86,6 +90,8 @@ export function useDeletePengukuran(anakId: number | string | undefined) {
     onSettled: () => {
       qc.invalidateQueries({ queryKey: qk.pengukuran.byAnak(anakId, role) });
       qc.invalidateQueries({ queryKey: qk.laporan.all });
+      // Status gizi di daftar anak (anak.gizi) dihitung backend dari pengukuran terbaru.
+      qc.invalidateQueries({ queryKey: qk.anak.all });
     },
   });
 }

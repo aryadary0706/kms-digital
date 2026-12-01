@@ -89,7 +89,6 @@ export default function RegisterKaderPosyandu() {
         username: values.username,
         email: values.email || undefined,
         password: values.password || undefined,
-        password_confirmation: values.password ? values.confirm : undefined,
         alamat: values.alamat,
         id_desa: values.desa,
         id_posyandu: values.posyandu,

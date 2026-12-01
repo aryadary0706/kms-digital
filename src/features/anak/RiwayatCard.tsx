@@ -3,7 +3,7 @@ import dayjs from 'dayjs';
 import Card from '../../components/ui/Card';
 import Button from '../../components/ui/Button';
 import StatusBadge from '../../components/ui/StatusBadge';
-import { classifyAll, classifyGizi, indicatorLabel } from '../pengukuran/statusGizi';
+import { classifyAll, indicatorLabel } from '../pengukuran/statusGizi';
 import { computeAllZScores } from '../pengukuran/zScore';
 
 const toZ = (v) => (v == null || v === '' ? null : Number(v));
@@ -14,8 +14,8 @@ export default function RiwayatCard({ pengukuran, anak = null, onEdit, onDelete,
     berat,
     tinggi,
     lingkar_kepala: lingkarKepala,
-    lila,
-    catatan,
+    lingkar_lengan: lila,
+    note: catatan,
     z_score_berat,
     z_score_tinggi,
     z_score_lingkar_kepala,
@@ -42,8 +42,8 @@ export default function RiwayatCard({ pengukuran, anak = null, onEdit, onDelete,
           zScoreGizi: toZ(z_score_gizi),
         };
 
-  const { bbu, tbu, lku } = classifyAll(zScores);
-  const gizi = classifyGizi(zScores.zScoreGizi);
+  const { bbu, tbu, lku, bbtb:gizi } = classifyAll(zScores);
+  //const gizi = classifyGizi(zScores.zScoreGizi);
 
   return (
     <Card>

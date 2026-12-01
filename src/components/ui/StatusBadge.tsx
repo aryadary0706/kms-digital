@@ -1,7 +1,7 @@
 import React from 'react';
 import {
   STATUS_LABEL,
-  INDICATOR_LABEL,
+  INDICATOR_LABEL_BY_TYPE,
   INDICATOR_TONE,
 } from '../../features/pengukuran/statusGizi';
 
@@ -34,7 +34,7 @@ export default function StatusBadge({
     INDICATOR_TONE[key] || SUMMARY_TONE[key] || 'unknown';
   const style = TONE_STYLES[tone] || TONE_STYLES.unknown;
   const text =
-    label ?? STATUS_LABEL[key] ??  INDICATOR_LABEL[key] ?? '-';
+    label ?? STATUS_LABEL[key] ??  INDICATOR_LABEL_BY_TYPE[key] ?? '-';
   return (
     <span
       className={`inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold uppercase tracking-wide ${style}`}
