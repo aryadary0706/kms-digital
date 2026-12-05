@@ -1,4 +1,3 @@
-import { useMemo } from 'react';
 import dayjs from 'dayjs';
 import { Check } from 'lucide-react';
 import {
@@ -18,7 +17,7 @@ import {
 import { useTablePagination } from '../../hooks/useTablePagination';
 import TablePagination from './TablePagination';
 
-interface BalitaRow {
+export interface BalitaRow {
   id: number | string;
   nama: string;
   tanggalUkur: string | null;
@@ -28,6 +27,8 @@ interface BalitaRow {
   gizi: string;
 }
 
+type GroupField = 'bbu' | 'tbu' | 'lku' | 'gizi';
+
 const BBU_ORDER = [BBU.SANGAT_KURANG, BBU.KURANG, BBU.NORMAL, BBU.LEBIH];
 const TBU_ORDER = [TBU.SANGAT_PENDEK, TBU.PENDEK, TBU.NORMAL, TBU.TINGGI];
 const LKU_ORDER = [LKU.MIKROSEFALI, LKU.NORMAL, LKU.MAKROSEFALI];
@@ -35,7 +36,7 @@ const STATUS_ORDER = [STATUS.STUNTING, STATUS.KURANG, STATUS.NORMAL, STATUS.GIZI
 
 const GROUPS: {
   label: string;
-  field: 'bbu' | 'tbu' | 'lku' | 'gizi';
+  field: GroupField;
   statuses: string[];
 }[] = [
   { label: 'Berat Badan', field: 'bbu', statuses: BBU_ORDER },
@@ -43,6 +44,20 @@ const GROUPS: {
   { label: 'Lingkar Kepala', field: 'lku', statuses: LKU_ORDER },
   { label: 'Status Gizi', field: 'gizi', statuses: STATUS_ORDER },
 ];
+
+export type RekapBalitaColumnKey = 'nama' | 'tanggalUkur' | GroupField;
+
+/** Tiap item = satu tabel; tabel berikutnya disusun di bawahnya. */
+export type RekapBalitaGroupChunks = (RekapBalitaColumnKey | RekapBalitaColumnKey[])[];
+
+/** Susunan kolom untuk PDF supaya muat di lebar A4. Nama diulang agar tiap tabel tetap terbaca. */
+export const PRINT_BALITA_GROUP_CHUNKS: RekapBalitaGroupChunks = [
+  ['nama', 'tanggalUkur', 'bbu'],
+  ['tbu', 'lku'],
+  ['gizi'],
+];
+
+const ALL_COLUMNS: RekapBalitaColumnKey[] = ['nama', 'tanggalUkur', 'bbu', 'tbu', 'lku', 'gizi'];
 
 const HEADER_ROW_CLASS = 'sticky top-0 z-30';
 const SUBHEADER_ROW_CLASS = 'sticky top-[44px] z-20';
@@ -58,19 +73,44 @@ const INDICATOR_LABEL_MAP: Record<string, string> = {
   makrosefali: 'Makrosefali',
 };
 
-const getStatusLabel = (field: 'bbu' | 'tbu' | 'lku' | 'gizi', status: string) =>
+const getStatusLabel = (field: GroupField, status: string) =>
   field === 'gizi'
     ? STATUS_LABEL[status] ?? status
     : INDICATOR_LABEL_MAP[status] ?? INDICATOR_LABEL[status] ?? status;
 
-export default function RekapPerBalitaTable({ data }: { data: BalitaRow[] }) {
+/** Baris CSV rekap per balita: satu kolom status per indikator. */
+export function rekapPerBalitaCsvRows(data: BalitaRow[]): string[][] {
+  const header = ['Nama', 'Tanggal Ukur Terakhir', ...GROUPS.map((g) => g.label)];
+  const body = (data ?? []).map((r) => [
+    r.nama,
+    r.tanggalUkur ? dayjs(r.tanggalUkur).format('YYYY-MM-DD') : '-',
+    ...GROUPS.map((g) => (r[g.field] ? getStatusLabel(g.field, r[g.field]) : '-')),
+  ]);
+  return [header, ...body];
+}
+
+export default function RekapPerBalitaTable({
+  data,
+  groupChunks,
+  printMode = false,
+}: {
+  data: BalitaRow[];
+  groupChunks?: RekapBalitaGroupChunks;
+  printMode?: boolean;
+}) {
   const rows = data ?? [];
   const { pageRows, paginationProps } = useTablePagination(rows);
 
+  const nowrap = printMode ? '' : 'whitespace-nowrap';
   const cellCls =
-    'px-[10px] py-[10px] text-center whitespace-nowrap align-middle';
+    `px-[10px] py-[10px] text-center ${nowrap} align-middle`;
   const headCls =
-    'px-[10px] py-[10px] text-caption font-semibold text-white text-center align-middle whitespace-nowrap';
+    `px-[10px] py-[10px] text-caption font-semibold text-white text-center align-middle ${nowrap}`;
+  const headerRowClass = printMode ? '' : HEADER_ROW_CLASS;
+  const subheaderRowClass = printMode ? '' : SUBHEADER_ROW_CLASS;
+  const wrapperCls = printMode
+    ? 'rounded-default border-2 border-light-ash'
+    : 'max-h-[70vh] overflow-auto rounded-default border-2 border-light-ash';
   const totalByGroup = GROUPS.reduce((acc, group) => {
     acc[group.field] = group.statuses.reduce((statusAcc, status) => {
       statusAcc[status] = rows.filter((row) => row[group.field] === status).length;
@@ -87,43 +127,61 @@ export default function RekapPerBalitaTable({ data }: { data: BalitaRow[] }) {
     );
   }
 
-  return (
-    <div className="space-y-[17px]">
-      <div className="max-h-[70vh] overflow-auto rounded-default border-2 border-light-ash">
+  const visibleRows = printMode ? rows : pageRows;
+  const chunks = (groupChunks ?? [ALL_COLUMNS]).map((c) => (Array.isArray(c) ? c : [c]));
+
+  const renderTable = (columns: RekapBalitaColumnKey[], chunkIdx: number) => {
+    const showNama = columns.includes('nama');
+    const showTanggal = columns.includes('tanggalUkur');
+    const groups = GROUPS.filter((g) => columns.includes(g.field));
+    const hasLeadingCols = showNama || showTanggal;
+    // Kolom paling kiri tabel tidak butuh border kiri; awal grup berikutnya diberi pemisah tebal.
+    const groupBorder = (variant: 'header' | 'cell', gIdx: number, sIdx: number) => {
+      if (gIdx === 0 && sIdx === 0 && !hasLeadingCols) return 'border-l-0';
+      return indicatorGroupBorderClass(variant, gIdx > 0 && sIdx === 0);
+    };
+    const tanggalBorder = showNama ? 'border-l-2 border-light-ash' : 'border-l-0';
+
+    return (
+      <div key={chunkIdx} className={wrapperCls}>
       <table className="w-full border-collapse text-charcoal">
         <thead>
           <tr>
-            <th
-              rowSpan={2}
-              className={`${headCls} ${HEADER_ROW_CLASS} bg-primary-600 border-l-0 text-left`}
-            >
-              Nama
-            </th>
-            <th
-              rowSpan={2}
-              className={`${headCls} ${HEADER_ROW_CLASS} bg-primary-600 ${indicatorGroupBorderClass('header', false)}`}
-            >
-              Tanggal Ukur Terakhir
-            </th>
-            {GROUPS.map((g, gIdx) => (
+            {showNama && (
+              <th
+                rowSpan={2}
+                className={`${headCls} ${headerRowClass} bg-primary-600 border-l-0 text-left`}
+              >
+                Nama
+              </th>
+            )}
+            {showTanggal && (
+              <th
+                rowSpan={2}
+                className={`${headCls} ${headerRowClass} bg-primary-600 ${showNama ? indicatorGroupBorderClass('header', false) : 'border-l-0'}`}
+              >
+                Tanggal Ukur Terakhir
+              </th>
+            )}
+            {groups.map((g, gIdx) => (
               <th
                 key={g.field}
                 colSpan={g.statuses.length}
-                className={`${headCls} ${HEADER_ROW_CLASS} bg-primary-600 ${indicatorGroupBorderClass('header', gIdx > 0)}`}
+                className={`${headCls} ${headerRowClass} bg-primary-600 ${groupBorder('header', gIdx, 0)}`}
               >
                 {g.label}
               </th>
             ))}
           </tr>
           <tr>
-            {GROUPS.flatMap((g, gIdx) =>
+            {groups.flatMap((g, gIdx) =>
               g.statuses.map((s, sIdx) => {
                 const tone = INDICATOR_TONE[s] || 'unknown';
-                const borderClass = indicatorGroupBorderClass('header', gIdx > 0 && sIdx === 0);
+                const borderClass = groupBorder('header', gIdx, sIdx);
                 return (
                   <th
                     key={`${g.field}-${s}`}
-                    className={`${headCls} ${SUBHEADER_ROW_CLASS} ${indicatorHeaderToneClass(tone)} ${borderClass}`}
+                    className={`${headCls} ${subheaderRowClass} ${indicatorHeaderToneClass(tone)} ${borderClass}`}
                   >
                     {getStatusLabel(g.field, s)}
                   </th>
@@ -133,23 +191,27 @@ export default function RekapPerBalitaTable({ data }: { data: BalitaRow[] }) {
           </tr>
         </thead>
         <tbody>
-          {pageRows.map((r, idx) => (
+          {visibleRows.map((r, idx) => (
             <tr
               key={r.id}
-              className={`border-b-2 border-light-ash ${idx % 2 === 1 ? 'bg-faint-fog' : 'bg-white'}`}
+              className={`border-b-2 border-light-ash ${idx % 2 === 1 ? 'bg-faint-fog' : 'bg-white'} ${printMode ? 'break-inside-avoid' : ''}`}
             >
-              <td className="px-[13px] py-[10px] text-body-sm text-left font-medium align-middle">
-                {r.nama}
-              </td>
-              <td className={`${cellCls} text-body-sm tabular-nums border-l-2 border-light-ash`}>
-                {r.tanggalUkur ? dayjs(r.tanggalUkur).format('DD MMM YYYY') : '-'}
-              </td>
-              {GROUPS.flatMap((g, gIdx) =>
+              {showNama && (
+                <td className="px-[13px] py-[10px] text-body-sm text-left font-medium align-middle">
+                  {r.nama}
+                </td>
+              )}
+              {showTanggal && (
+                <td className={`${cellCls} text-body-sm tabular-nums ${tanggalBorder}`}>
+                  {r.tanggalUkur ? dayjs(r.tanggalUkur).format('DD MMM YYYY') : '-'}
+                </td>
+              )}
+              {groups.flatMap((g, gIdx) =>
                 g.statuses.map((s, sIdx) => {
                 const checked = r[g.field] === s;
                 const tone = INDICATOR_TONE[s] || 'unknown';
                 const textClass = indicatorCellToneClass(tone);
-                const borderClass = indicatorGroupBorderClass('cell', gIdx > 0 && sIdx === 0);
+                const borderClass = groupBorder('cell', gIdx, sIdx);
                 const cellClass = `${cellCls} ${borderClass} ${checked ? textClass : ''}`;
                 return (
                   <td key={`${g.field}-${s}`} className={cellClass}>
@@ -171,21 +233,25 @@ export default function RekapPerBalitaTable({ data }: { data: BalitaRow[] }) {
               )}
             </tr>
           ))}
-          <tr className="border-t-2 border-primary-600/40 font-semibold bg-primary-50">
-            <td className="px-[13px] py-[10px] text-body-sm text-left align-middle">
-              Total
-            </td>
-              <td className="px-[13px] py-[10px] text-body-sm text-center align-middle tabular-nums border-l-2 border-light-ash">
-              {rows.length}
-            </td>
-              {GROUPS.flatMap((g, gIdx) =>
+          <tr className={`border-t-2 border-primary-600/40 font-semibold bg-primary-50 ${printMode ? 'break-inside-avoid' : ''}`}>
+            {showNama && (
+              <td className="px-[13px] py-[10px] text-body-sm text-left align-middle">
+                Total
+              </td>
+            )}
+            {showTanggal && (
+              <td className={`px-[13px] py-[10px] text-body-sm text-center align-middle tabular-nums ${tanggalBorder}`}>
+                {rows.length}
+              </td>
+            )}
+              {groups.flatMap((g, gIdx) =>
               g.statuses.map((s, sIdx) => {
                 const v = Number(totalByGroup[g.field]?.[s] || 0);
-                const borderClass = indicatorGroupBorderClass('cell', gIdx > 0 && sIdx === 0);
+                const borderClass = groupBorder('cell', gIdx, sIdx);
                 return (
                   <td
                     key={`total-${g.field}-${s}`}
-                    className={`px-[10px] py-[10px] text-center whitespace-nowrap align-middle tabular-nums ${borderClass}`}
+                    className={`px-[10px] py-[10px] text-center ${nowrap} align-middle tabular-nums ${borderClass}`}
                   >
                     {v}
                   </td>
@@ -196,7 +262,13 @@ export default function RekapPerBalitaTable({ data }: { data: BalitaRow[] }) {
         </tbody>
       </table>
       </div>
-      <TablePagination {...paginationProps} />
+    );
+  };
+
+  return (
+    <div className="space-y-[17px]">
+      {chunks.map((columns, idx) => renderTable(columns, idx))}
+      {!printMode && <TablePagination {...paginationProps} />}
     </div>
   );
 }

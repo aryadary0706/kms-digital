@@ -1,28 +1,37 @@
+import { useRef, useState, type ReactNode } from 'react';
 import { useNavigate } from 'react-router-dom';
 import dayjs from 'dayjs';
 import { useQueries } from '@tanstack/react-query';
 import {
   ArrowLeft,
-  Baby,
-  CheckCircle2,
-  AlertTriangle,
-  Check,
+  Download,
+  Printer,
 } from 'lucide-react';
 import PageHeader from '../../components/ui/PageHeader';
-import Card from '../../components/ui/Card';
 import Button from '../../components/ui/Button';
-import StatCard from '../../components/ui/StatCard';
-import ProgressBar from '../../components/ui/ProgressBar';
 import { useAnakList } from '../../queries/useAnakQueries';
 import { pengukuranApi } from '../../api/pengukuran.api';
 import { useSession } from '../auth/useSession';
 import { qk } from '../../queries/keys';
 import { aggregateKaderLaporan, aggregateKaderPerBalita } from './aggregateKader';
-import RekapPerBalitaTable from './RekapPerBalitaTable';
+import {
+  rekapPerBalitaCsvRows,
+} from './RekapPerBalitaTable';
 import ErrorState from '../../components/ui/ErrorState';
+import { useToast } from '../../components/ui/Toast';
+import { printElementToPdf } from '../../utils/printElementToPdf';
+import { downloadCsv } from '../../utils/downloadBlob';
+import { LaporanKaderContent } from '../kader/LaporanKaderContent';
+
+type KaderLaporan = ReturnType<typeof aggregateKaderLaporan>;
+
+
 
 export default function LaporanBulananKader() {
   const navigate = useNavigate();
+  const toast = useToast();
+  const printRef = useRef<HTMLDivElement>(null);
+  const [isPrinting, setIsPrinting] = useState(false);
   const bulan = dayjs().format('YYYY-MM');
   const { role } = useSession();
   const { data: anakList, isLoading: anakLoading, isError: anakError, refetch: refetchAnak } = useAnakList();
@@ -56,8 +65,56 @@ export default function LaporanBulananKader() {
 
   const isLoading = anakLoading || isFetchingPengukuran;
 
+  const handleDownloadCsv = () => {
+    downloadCsv(
+      rekapPerBalitaCsvRows(perBalita),
+      `Rekap-Gizi-per-Balita-${dayjs().format('YYYY-MM-DD')}.csv`
+    );
+    toast.success('Data CSV berhasil diunduh');
+  };
+
+  const handleDownloadPdf = async () => {
+    try {
+      setIsPrinting(true);
+      await printElementToPdf(
+        printRef.current,
+        `Laporan-Bulanan-${dayjs().format('YYYY-MM-DD')}.pdf`
+      );
+      toast.success('Laporan PDF berhasil dibuat');
+    } catch (err) {
+      console.error('Laporan bulanan kader PDF export error:', err);
+      toast.error('Gagal membuat laporan PDF');
+    } finally {
+      setIsPrinting(false);
+    }
+  };
+
+  const rekapActions = perBalita.length > 0 && (
+    <div className="flex flex-wrap gap-[8px]">
+      <Button
+        variant="secondary"
+        size="sm"
+        leadingIcon={<Download size={16} strokeWidth={1.75} />}
+        onClick={handleDownloadCsv}
+      >
+        Unduh CSV
+      </Button>
+      <Button
+        variant="default"
+        size="sm"
+        leadingIcon={<Printer size={16} strokeWidth={1.75} />}
+        onClick={handleDownloadPdf}
+        loading={isPrinting}
+        disabled={isPrinting}
+      >
+        {isPrinting ? 'Menyiapkan...' : 'Unduh PDF'}
+      </Button>
+    </div>
+  );
+
   return (
     <div className="min-h-screen bg-faint-fog">
+      {toast.contextHolder}
       <PageHeader
         title="Laporan Bulanan"
         eyebrow="Rekap Posyandu"
@@ -89,85 +146,27 @@ export default function LaporanBulananKader() {
           </div>
         ) : (
           <>
-            <div data-tour-id="kader-laporan-stats" className="grid grid-cols-[repeat(auto-fit,minmax(180px,1fr))] gap-[17px] mb-[25px]">
-              <StatCard
-                label="Total Balita"
-                value={laporan.totalBalita}
-                icon={<Baby size={22} strokeWidth={1.75} />}
-                accent="neutral"
-              />
-              <StatCard
-                label="Sudah Diukur"
-                value={laporan.sudahDiukur}
-                icon={<CheckCircle2 size={22} strokeWidth={1.75} />}
-                accent="success"
-              />
-              <StatCard
-                label="Belum Diukur"
-                value={laporan.belumDiukur}
-                icon={<AlertTriangle size={22} strokeWidth={1.75} />}
-                accent="warning"
-              />
+            <LaporanKaderContent
+              laporan={laporan}
+              perBalita={perBalita}
+              rekapActions={rekapActions}
+            />
+
+            {/* Versi cetak PDF seluruh laporan: disembunyikan di luar layar. Ref dipasang di elemen dalam,
+                karena html2pdf hanya meng-clone elemen itu (tanpa posisi off-screen pembungkusnya). */}
+            <div aria-hidden="true" className="fixed top-0 left-[-10000px] w-[760px] pointer-events-none">
+              <div ref={printRef} className="bg-faint-fog">
+                <div className="mb-[17px]">
+                  <h1 className="text-heading font-bold text-deep-slate">
+                    Laporan Bulanan Posyandu
+                  </h1>
+                  <p className="text-body-sm text-graphite">
+                    Periode {dayjs().format('MMMM YYYY')} · Dicetak {dayjs().format('DD MMMM YYYY')}
+                  </p>
+                </div>
+                <LaporanKaderContent laporan={laporan} perBalita={perBalita} printMode />
+              </div>
             </div>
-
-            <Card title="Partisipasi Bulan Ini" className="mb-[17px]">
-              <ProgressBar
-                value={laporan.sudahDiukur}
-                max={laporan.totalBalita || 1}
-              />
-            </Card>
-
-            <Card title="Rekap Gizi per Balita" className="mb-[17px]">
-              <RekapPerBalitaTable data={perBalita} />
-            </Card>
-
-            <Card
-              title={`Belum Diukur Bulan Ini (${laporan.belumDiukurList.length})`}
-              className="mb-[17px]"
-            >
-              {laporan.belumDiukurList.length === 0 ? (
-                <div className="flex items-center gap-[13px] text-body-sm text-success">
-                  <Check size={20} strokeWidth={2} />
-                  Semua balita sudah diukur.
-                </div>
-              ) : (
-                <ul className="pl-[21px] m-0 space-y-[6px]">
-                  {laporan.belumDiukurList.map((item) => (
-                    <li key={item.id} className="text-body-sm text-deep-slate">
-                      {item.nama}
-                      {item.umurBulan != null && ` (${item.umurBulan} bulan)`}
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </Card>
-
-            <Card title={`Perlu Perhatian (${laporan.perluPerhatian.length})`}>
-              {laporan.perluPerhatian.length === 0 ? (
-                <div className="flex items-center gap-[13px] text-body-sm text-success">
-                  <Check size={20} strokeWidth={2} />
-                  Tidak ada balita yang perlu perhatian khusus.
-                </div>
-              ) : (
-                <ul className="m-0 space-y-[8px]">
-                  {laporan.perluPerhatian.map((item) => (
-                    <li
-                      key={item.id}
-                      className="flex items-start gap-[8px] text-body-sm text-deep-slate"
-                    >
-                      <AlertTriangle
-                        size={16}
-                        strokeWidth={2}
-                        className="text-danger shrink-0 mt-[3px]"
-                      />
-                      <span>
-                        <span className="font-semibold">{item.nama}</span> · {item.status}
-                      </span>
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </Card>
           </>
         ))}
       </div>

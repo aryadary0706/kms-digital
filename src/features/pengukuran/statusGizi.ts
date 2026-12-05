@@ -7,6 +7,7 @@ export const STATUS = {
   UNKNOWN: "unknown",
 };
 
+
 const isZ = (z) => z != null && Number.isFinite(z);
 
 // --- Klasifikasi per-indikator sesuai WHO / Permenkes No. 2 Tahun 2020 ---

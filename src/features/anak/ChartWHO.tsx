@@ -157,12 +157,23 @@ function ageChartOptions(yLabel, unit, shortLabel, xTickLimit) {
   };
 }
 
-export default function ChartWHO({ anak, pengukuran }) {
+const CHART_TABS = [
+  { key: 'BB', label: 'Berat Badan' },
+  { key: 'TB', label: 'Tinggi Badan' },
+  { key: 'LK', label: 'Lingkar Kepala' },
+  { key: 'Gizi', label: 'Gizi' },
+];
+
+/**
+ * printMode: tampilkan keempat chart bertumpuk tanpa tab dan tanpa animasi,
+ * untuk dicetak ke PDF.
+ */
+export default function ChartWHO({ anak, pengukuran, printMode = false }) {
   const [tab, setTab] = useState('BB');
 
   const isMobile = useIsMobile();
-  const xTickLimit = isMobile ? 12 : 61;
-  const pointRadius = isMobile ? 3 : 5
+  const xTickLimit = printMode ? 13 : isMobile ? 12 : 61;
+  const pointRadius = printMode ? 4 : isMobile ? 3 : 5
   const gender = anak?.gender;
   const tanggalLahir = anak?.tanggal_lahir;
 
@@ -240,17 +251,30 @@ export default function ChartWHO({ anak, pengukuran }) {
     },
   };
 
+  if (printMode) {
+    return (
+      <div className="flex flex-col gap-[17px]">
+        {CHART_TABS.map((t) => (
+          <div
+            key={t.key}
+            className="w-full h-[360px] p-[13px] bg-white border border-light-ash rounded-default break-inside-avoid"
+          >
+            <Line
+              data={charts[t.key].data}
+              options={{ ...charts[t.key].options, animation: false }}
+            />
+          </div>
+        ))}
+      </div>
+    );
+  }
+
   const current = charts[tab];
 
   return (
     <div>
       <div className="flex gap-2 mb-4 flex-wrap">
-        {[
-          { key: 'BB', label: 'Berat Badan' },
-          { key: 'TB', label: 'Tinggi Badan' },
-          { key: 'LK', label: 'Lingkar Kepala' },
-          { key: 'Gizi', label: 'Gizi' },
-        ].map((t) => (
+        {CHART_TABS.map((t) => (
           <Button
             key={t.key}
             variant={tab === t.key ? 'primary' : 'secondary'}

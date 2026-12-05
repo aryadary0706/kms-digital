@@ -160,7 +160,7 @@ export default function DetailAnak() {
             </Button>
           )}
 
-          <div ref={printRef} className="bg-white p-[17px]">
+          <div className="bg-white p-[17px]">
             <div className="mb-[17px]">
               <h1 className="text-heading font-bold text-deep-slate">
                 {anak?.nama ?? '-'}
@@ -218,6 +218,50 @@ export default function DetailAnak() {
             )}
           </div>
         </div>
+
+        {/* Versi cetak PDF: disembunyikan di luar layar, keempat grafik ditampilkan sekaligus.
+            Ref dipasang di elemen dalam, karena html2pdf hanya meng-clone elemen itu. */}
+        {hasPengukuran && (
+          <div aria-hidden="true" className="fixed top-0 left-[-10000px] w-[760px] pointer-events-none">
+            <div ref={printRef} className="bg-white p-[17px]">
+              <div className="mb-[17px]">
+                <h1 className="text-heading font-bold text-deep-slate">
+                  {anak?.nama ?? '-'}
+                </h1>
+                <p className="text-body-sm text-graphite">
+                  {umur != null ? `${umur} bulan · ` : ''}
+                  {anak?.gender === 'LAKI_LAKI' ? 'Laki-laki' : 'Perempuan'}
+                </p>
+              </div>
+
+              <h2 className="text-heading font-semibold text-deep-slate mb-[17px]">
+                Riwayat Pengukuran
+              </h2>
+              <div className="flex flex-col gap-3 mb-10">
+                {pengukuran
+                  .toSorted((a, b) => (b.date ?? '').localeCompare(a.date ?? ''))
+                  .map((p) => (
+                    <div key={p.id} className="break-inside-avoid">
+                      <RiwayatCard
+                        pengukuran={p}
+                        anak={anak}
+                        canEdit={false}
+                        onEdit={handleEdit}
+                        onDelete={handleDelete}
+                      />
+                    </div>
+                  ))}
+              </div>
+
+              <h2 className="text-heading font-semibold text-deep-slate mb-[17px]">
+                Grafik Pertumbuhan (WHO)
+              </h2>
+              <Suspense fallback={null}>
+                <ChartWHO anak={anak} pengukuran={pengukuran} printMode />
+              </Suspense>
+            </div>
+          </div>
+        )}
 
         <PengukuranForm
           open={formOpen}
