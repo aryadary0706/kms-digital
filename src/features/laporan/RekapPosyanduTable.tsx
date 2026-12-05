@@ -1,4 +1,4 @@
-import { INDICATOR_LABEL } from '../pengukuran/statusGizi';
+import { INDICATOR_LABEL } from '../pengukuran/statusOverall';
 
 interface RekapData {
   totalDiukur: number;

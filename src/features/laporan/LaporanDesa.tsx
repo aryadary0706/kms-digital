@@ -18,10 +18,10 @@ import {
   INDICATOR_TONE,
   BBU,
   LKU,
-  STATUS,
-  STATUS_LABEL,
   TBU,
-} from '../pengukuran/statusGizi';
+  BBTB,
+  BBTB_LABEL
+} from '../pengukuran/statusOverall';
 import {
   indicatorCellToneClass,
   indicatorGroupBorderClass,
@@ -32,10 +32,6 @@ import TablePagination from './TablePagination';
 
 const LABEL_MAP: Record<string, string> = {
   normal: 'Normal',
-  [BBU.SANGAT_KURANG]: 'Sangat Kurus',
-  [BBU.KURANG]: 'Kurus',
-  [BBU.NORMAL]: 'Normal',
-  [BBU.LEBIH]: 'Gemuk',
   kurus: 'Kurus',
   sangat_kurus: 'Sangat Kurus',
   gemuk: 'Gemuk',
@@ -46,7 +42,7 @@ const LABEL_MAP: Record<string, string> = {
   mikrosefali: 'Mikrosefali',
 };
 
-const GIZI_ORDER = [STATUS.STUNTING, STATUS.KURANG, STATUS.NORMAL, STATUS.GIZI_LEBIH, STATUS.OBESITAS];
+const BBTB_ORDER = [BBTB.GIZI_BURUK, BBTB.GIZI_KURANG, BBTB.GIZI_BAIK, BBTB.BERISIKO_LEBIH, BBTB.GIZI_LEBIH, BBTB.OBESITAS];
 const BB_ORDER = [BBU.SANGAT_KURANG, BBU.KURANG, BBU.NORMAL, BBU.LEBIH];
 const TBU_ORDER = [TBU.SANGAT_PENDEK, TBU.PENDEK, TBU.NORMAL, TBU.TINGGI];
 const LKU_ORDER = [LKU.MIKROSEFALI, LKU.NORMAL, LKU.MAKROSEFALI];
@@ -72,11 +68,12 @@ const LKU_TONE_MAP: Record<string, string> = {
 };
 
 const GIZI_TONE_MAP: Record<string, string> = {
-  normal: STATUS.NORMAL,
-  kurang: STATUS.KURANG,
-  stunting: STATUS.STUNTING,
-  lebih: STATUS.GIZI_LEBIH,
-  obesitas: STATUS.OBESITAS,
+  [BBTB.GIZI_BURUK]: BBTB.GIZI_BURUK,
+  [BBTB.GIZI_KURANG]: BBTB.GIZI_KURANG,
+  [BBTB.GIZI_BAIK]: BBTB.GIZI_BAIK,
+  [BBTB.BERISIKO_LEBIH]: BBTB.BERISIKO_LEBIH,
+  [BBTB.GIZI_LEBIH]: BBTB.GIZI_LEBIH,
+  [BBTB.OBESITAS]: BBTB.OBESITAS,
 };
 
 function sumCat(cat: Record<string, number>): number {
@@ -95,7 +92,7 @@ const GROUPS: {
   { label: 'Berat Badan', field: 'beratBadan', distribusi: 'distribusiBB', order: BB_ORDER, toneMap: BB_TONE_MAP },
   { label: 'Tinggi Badan', field: 'tinggiBadan', distribusi: 'distribusiTB', order: TBU_ORDER, toneMap: TBU_TONE_MAP },
   { label: 'Lingkar Kepala', field: 'lingkarKepala', distribusi: 'distribusiLK', order: LKU_ORDER, toneMap: LKU_TONE_MAP },
-  { label: 'Status Gizi', field: 'gizi', distribusi: 'distribusiGizi', order: GIZI_ORDER, toneMap: GIZI_TONE_MAP },
+  { label: 'Status Gizi', field: 'gizi', distribusi: 'distribusiGizi', order: BBTB_ORDER, toneMap: GIZI_TONE_MAP },
 ];
 
 export type RekapColumnKey =
@@ -235,7 +232,7 @@ export function RekapTabel({
               {chunkGroups.flatMap((g, gIdx) =>
                 g.statuses.map((s, sIdx) => {
                   const toneKey = g.toneMap[s] ?? s;
-                  const label = g.field === 'gizi' ? STATUS_LABEL[s] ?? s : LABEL_MAP[s] ?? s;
+                  const label = g.field === 'gizi' ? BBTB_LABEL[s] ?? s : LABEL_MAP[s] ?? s;
                   return (
                     <th
                       key={`${g.field}-${s}`}

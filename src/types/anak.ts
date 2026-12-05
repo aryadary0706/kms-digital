@@ -8,6 +8,8 @@ export interface Anak {
   gender: Gender;
   alamat?: string;
   nama_ortu?: string;
+  nama_orang_tua?: string | null;
+  orangTua?: { id: number; nama?: string | null } | null;
   id_orang_tua?: number;
   id_posyandu?: number;
   status?: boolean | number | string;

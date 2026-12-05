@@ -4,7 +4,7 @@ import {
   computeZScoreLK,
   computeZScoreGizi,
   computeAllZScores,
-} from '../../../features/pengukuran/zScore';
+} from '../../../features/pengukuran/statusOverall';
 
 const baseInput = {
   gender: 'LAKI_LAKI',

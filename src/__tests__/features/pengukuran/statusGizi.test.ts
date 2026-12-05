@@ -12,7 +12,7 @@ import {
   overallStatus,
   STATUS_LABEL,
   INDICATOR_LABEL,
-} from '../../../features/pengukuran/statusGizi';
+} from '../../../features/pengukuran/statusOverall';
 
 describe('classifyBBU (Berat Badan menurut Umur)', () => {
   test('null or NaN returns unknown', () => {

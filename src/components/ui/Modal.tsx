@@ -27,8 +27,8 @@ export default function Modal({
       onCancel={onCancel}
       footer={footer}
       width={width ?? 560}
-      destroyOnClose
-      maskClosable={false}
+      destroyOnHidden
+      mask={{ closable: false }}
     >
       {children}
     </AntModal>

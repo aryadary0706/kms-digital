@@ -9,7 +9,7 @@ import {
   BBU,
   TBU,
   LKU,
-} from '../pengukuran/statusGizi';
+} from '../pengukuran/statusOverall';
 
 
 function matchesBulan(date, bulan) {

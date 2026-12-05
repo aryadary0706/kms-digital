@@ -6,9 +6,9 @@ import {
   BBU,
   TBU,
   LKU,
-  STATUS,
-  STATUS_LABEL,
-} from '../pengukuran/statusGizi';
+  BBTB
+} from '../pengukuran/statusOverall';
+
 import {
   indicatorCellToneClass,
   indicatorGroupBorderClass,
@@ -32,7 +32,7 @@ type GroupField = 'bbu' | 'tbu' | 'lku' | 'gizi';
 const BBU_ORDER = [BBU.SANGAT_KURANG, BBU.KURANG, BBU.NORMAL, BBU.LEBIH];
 const TBU_ORDER = [TBU.SANGAT_PENDEK, TBU.PENDEK, TBU.NORMAL, TBU.TINGGI];
 const LKU_ORDER = [LKU.MIKROSEFALI, LKU.NORMAL, LKU.MAKROSEFALI];
-const STATUS_ORDER = [STATUS.STUNTING, STATUS.KURANG, STATUS.NORMAL, STATUS.GIZI_LEBIH, STATUS.OBESITAS];
+const BBTB_ORDER = [BBTB.GIZI_BURUK, BBTB.GIZI_KURANG, BBTB.GIZI_BAIK, BBTB.BERISIKO_LEBIH, BBTB.GIZI_LEBIH, BBTB.OBESITAS];
 
 const GROUPS: {
   label: string;
@@ -42,7 +42,7 @@ const GROUPS: {
   { label: 'Berat Badan', field: 'bbu', statuses: BBU_ORDER },
   { label: 'Tinggi Badan', field: 'tbu', statuses: TBU_ORDER },
   { label: 'Lingkar Kepala', field: 'lku', statuses: LKU_ORDER },
-  { label: 'Status Gizi', field: 'gizi', statuses: STATUS_ORDER },
+    { label: 'Status Gizi', field: 'gizi', statuses: BBTB_ORDER },
 ];
 
 export type RekapBalitaColumnKey = 'nama' | 'tanggalUkur' | GroupField;
@@ -71,12 +71,16 @@ const INDICATOR_LABEL_MAP: Record<string, string> = {
   tinggi: 'Tinggi',
   mikrosefali: 'Mikrosefali',
   makrosefali: 'Makrosefali',
+  gizi_buruk: 'buruk',
+  gizi_kurang: 'kurang',
+  gizi_baik: 'baik',
+  beresiko_gizi_lebih: 'beresiko lebih',
+  gizi_lebih: 'lebih',
+  obesitas: 'obesitas'
 };
 
-const getStatusLabel = (field: GroupField, status: string) =>
-  field === 'gizi'
-    ? STATUS_LABEL[status] ?? status
-    : INDICATOR_LABEL_MAP[status] ?? INDICATOR_LABEL[status] ?? status;
+const getStatusLabel = (_field: GroupField, status: string) =>
+  INDICATOR_LABEL_MAP[status] ?? INDICATOR_LABEL[status] ?? status;
 
 /** Baris CSV rekap per balita: satu kolom status per indikator. */
 export function rekapPerBalitaCsvRows(data: BalitaRow[]): string[][] {

@@ -1,9 +1,9 @@
 import React from 'react';
 import {
-  STATUS_LABEL,
-  INDICATOR_LABEL_BY_TYPE,
-  INDICATOR_TONE,
-} from '../../features/pengukuran/statusGizi';
+  indicatorLabel,
+  indicatorTone,
+} from '../../features/pengukuran/statusOverall';
+import type { IndicatorType } from '../../features/pengukuran/statusOverall';
 
 const TONE_STYLES = {
   normal:  'bg-success-bg text-success',
@@ -12,34 +12,22 @@ const TONE_STYLES = {
   unknown: 'bg-neutral-100 text-neutral-500',
 };
 
-// Tone untuk ringkasan status (4 kategori).
-const SUMMARY_TONE = {
-  normal: 'normal',
-  kurang: 'warning',
-  stunting: 'danger',
-  lebih: 'warning',
-  obesitas: 'danger',
-  unknown: 'unknown',
-};
-
 export default function StatusBadge({
   status,
+  type = 'status',
   label,
 }: {
   status?: string;
+  type?: IndicatorType;
   label?: string;
 }) {
   const key = String(status || 'unknown').toLowerCase();
-  const tone =
-    INDICATOR_TONE[key] || SUMMARY_TONE[key] || 'unknown';
-  const style = TONE_STYLES[tone] || TONE_STYLES.unknown;
-  const text =
-    label ?? STATUS_LABEL[key] ??  INDICATOR_LABEL_BY_TYPE[key] ?? '-';
+  const style = TONE_STYLES[indicatorTone(type, key)] || TONE_STYLES.unknown;
   return (
     <span
       className={`inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold uppercase tracking-wide ${style}`}
     >
-      {text}
+      {label ?? indicatorLabel(type, key)}
     </span>
   );
 }

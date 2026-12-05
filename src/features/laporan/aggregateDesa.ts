@@ -11,7 +11,7 @@ import {
   BBU,
   TBU,
   LKU,
-} from '../pengukuran/statusGizi';
+} from '../pengukuran/statusOverall';
 
 export interface PosyanduStat {
   id_posyandu?: number;

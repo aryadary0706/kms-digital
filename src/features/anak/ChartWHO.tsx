@@ -26,7 +26,7 @@ import bbtbPerempuan24 from '../../json/ZScoreBeratTinggiBadanPerempuan24.json';
 import bbtbPerempuan60 from '../../json/ZScoreBeratTinggiBadanPerempuan60.json';
 
 import { monthDiff } from '../../utils/monthDiff';
-import { roundPbToHalfStep } from '../pengukuran/zScore';
+import { roundPbToHalfStep } from '../pengukuran/statusGizi';
 
 function useIsMobile(breakpoint = 640) {
   const get = () => typeof window !== 'undefined' && window.innerWidth < breakpoint;

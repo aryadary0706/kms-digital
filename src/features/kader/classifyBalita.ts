@@ -1,7 +1,5 @@
 import dayjs from 'dayjs';
-import { overallStatus, STATUS } from '../pengukuran/statusGizi';
-
-const toZ = (v) => (v == null || v === '' ? null : Number(v));
+import { overallStatus, STATUS, computeAllZScores, tahapFromBobot, toZ, TAHAP } from '../pengukuran/statusOverall';
 
 function compareByDateDesc(a, b) {
   const cmp = (b.date ?? '').localeCompare(a.date ?? '');
@@ -17,6 +15,27 @@ function mostRecent(list) {
   );
 }
 
+// Z-score dihitung ulang dari data mentah + data anak terkini (sama seperti RiwayatCard).
+// Bila data anak belum lengkap, pakai z-score tersimpan.
+function zScoresOf(pengukuran, anak) {
+  if (anak?.gender && anak?.tanggal_lahir && pengukuran.date) {
+    return computeAllZScores({
+      berat: toZ(pengukuran.berat),
+      tinggi: toZ(pengukuran.tinggi),
+      lingkarKepala: toZ(pengukuran.lingkar_kepala),
+      gender: anak.gender,
+      tanggalLahir: anak.tanggal_lahir,
+      tanggalPengukuran: dayjs(pengukuran.date).format('YYYY-MM-DD'),
+    });
+  }
+  return {
+    zScoreBB: toZ(pengukuran.z_score_berat),
+    zScoreTB: toZ(pengukuran.z_score_tinggi),
+    zScoreLK: toZ(pengukuran.z_score_lingkar_kepala),
+    zScoreGizi: toZ(pengukuran.z_score_gizi),
+  };
+}
+
 export function classifyBalita(anak, pengukuranList, currentBulan) {
   const safe = pengukuranList ?? [];
   const latest = mostRecent(safe);
@@ -26,25 +45,15 @@ export function classifyBalita(anak, pengukuranList, currentBulan) {
   );
   const latestBulanIni = mostRecent(bulanIni);
 
-  // Ikuti API: Gunakan data gizi dari backend alih-alih menghitung dari z-score
-  let status = STATUS.UNKNOWN;
-  if (anak && anak.gizi) {
-    status = Object.keys(anak.gizi).find((k) => (anak.gizi as any)[k] > 0) || STATUS.UNKNOWN;
-  } else if (latest) {
-    // Fallback jika tidak ada data gizi (misalnya di tes lama yang belum dimock)
-    status = overallStatus({
-      zScoreBB: toZ(latest.z_score_berat),
-      zScoreTB: toZ(latest.z_score_tinggi),
-      zScoreLK: toZ(latest.z_score_lingkar_kepala),
-      zScoreGizi: toZ(latest.z_score_gizi),
-    });
-  }
+  // Status ringkasan dari pengukuran terakhir: { type, status, bobot },
+  // dipilih yang bobotnya paling kecil dari 4 indikator.
+  const status = latest ? overallStatus(zScoresOf(latest, anak)) : null;
+  const tahap = tahapFromBobot(status?.bobot);
 
   const sudahDiukur = !!latestBulanIni;
-  const perluPerhatian =
-    status !== STATUS.NORMAL && status !== STATUS.UNKNOWN;
+  const perluPerhatian = tahap != null && tahap !== TAHAP.NORMAL;
 
-  return { latest, latestBulanIni, status, sudahDiukur, perluPerhatian };
+  return { latest, latestBulanIni, status, tahap, sudahDiukur, perluPerhatian };
 }
 
 export function priority(meta) {

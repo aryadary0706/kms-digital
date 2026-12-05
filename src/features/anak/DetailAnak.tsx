@@ -89,6 +89,10 @@ export default function DetailAnak() {
     ? dayjs().diff(dayjs(anak.tanggal_lahir), 'month')
     : null;
 
+  // Endpoint detail mengirim kolom mentah: nama_orang_tua (diisi manual) atau relasi orangTua (akun ortu).
+  // nama_ortu hanya ada di respons list, jadi dipakai sebagai cadangan.
+  const namaOrtu = anak?.nama_orang_tua || anak?.orangTua?.nama || null;
+
   return (
     <>
       {toast.contextHolder}
@@ -168,6 +172,7 @@ export default function DetailAnak() {
               <p className="text-body-sm text-graphite">
                 {umur != null ? `${umur} bulan · ` : ''}
                 {anak?.gender === 'LAKI_LAKI' ? 'Laki-laki' : 'Perempuan'}
+                {namaOrtu ? ` · Ortu: ${namaOrtu}` : ''}
               </p>
             </div>
 

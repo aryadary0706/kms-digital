@@ -19,6 +19,7 @@ import FormInputDataAnak from '../../components/form/FormInputDataAnak';
 import { SkeletonList } from '../../components/ui/Skeleton';
 import ErrorState from '../../components/ui/ErrorState';
 import ProfileModal from '../../components/ui/ProfileModal';
+import { TAHAP } from '../pengukuran/statusOverall';
 
 export default function ModePosyandu() {
   const navigate = useNavigate();
@@ -45,14 +46,15 @@ export default function ModePosyandu() {
     meta: classifyBalita(anak, pengukuranByAnak[anak.id], currentBulan),
   }));
 
-    const counts = {
+  const countTahap = (t: string) => balitaWithMeta.filter((x) => x.meta.tahap === t).length;
+
+  const counts = {
     semua: balitaWithMeta.length,
     belum: balitaWithMeta.filter((x) => !x.meta.sudahDiukur).length,
-    perhatian: balitaWithMeta.filter((x) => x.meta.perluPerhatian).length,
-    stunting: balitaWithMeta.filter((x) => x.meta.status === 'stunting').length,
-    kurang: balitaWithMeta.filter((x) => x.meta.status === 'kurang').length,
-    lebih: balitaWithMeta.filter((x) => x.meta.status === 'lebih').length,
-    obesitas: balitaWithMeta.filter((x) => x.meta.status === 'obesitas').length,
+    darurat: countTahap(TAHAP.DARURAT),
+    intervensi: countTahap(TAHAP.INTERVENSI),
+    waspada: countTahap(TAHAP.WASPADA),
+    normal: countTahap(TAHAP.NORMAL),
   };
 
   const filtered = (() => {
@@ -61,11 +63,8 @@ export default function ModePosyandu() {
       .filter(({ anak, meta }) => {
         if (q && !(anak.nama ?? '').toLowerCase().includes(q)) return false;
         if (filter === 'belum') return !meta.sudahDiukur;
-        if (filter === 'perhatian') return meta.perluPerhatian;
-        if (filter === 'stunting' || filter === 'kurang' || filter === 'lebih' || filter === 'obesitas') {
-          return meta.status === filter;
-        }
-        return true;
+        if (filter === 'semua') return true;
+        return meta.tahap === filter;
       })
       .sort((a, b) => {
         const pa = priority(a.meta);
@@ -96,11 +95,11 @@ export default function ModePosyandu() {
     setPrefillFrom(
       latest
         ? {
-            berat: Number(latest.berat),
-            tinggi: Number(latest.tinggi),
-            lingkar_kepala: Number(latest.lingkar_kepala),
-            lingkar_lengan: latest.lingkar_lengan != null ? Number(latest.lingkar_lengan) : null,
-          }
+          berat: Number(latest.berat),
+          tinggi: Number(latest.tinggi),
+          lingkar_kepala: Number(latest.lingkar_kepala),
+          lingkar_lengan: latest.lingkar_lengan != null ? Number(latest.lingkar_lengan) : null,
+        }
         : null
     );
     setFormOpen(true);

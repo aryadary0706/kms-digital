@@ -1,13 +1,10 @@
-import React from 'react';
-
 const OPTIONS = [
   { key: 'semua', label: 'Semua' },
   { key: 'belum', label: 'Belum diukur' },
-  { key: 'perhatian', label: '\u26A0 Perhatian' },
-  { key: 'stunting', label: 'Stunting' },
-  { key: 'lebih', label: 'Lebih' },
-  { key: 'kurang', label: 'Kurang' },
-  { key: 'obesitas', label: 'Obesitas' },
+  { key: 'darurat', label: 'Darurat', tone: 'danger' },
+  { key: 'intervensi', label: 'Perlu Intervensi', tone: 'danger' },
+  { key: 'waspada', label: 'Waspada', tone: 'warning' },
+  { key: 'normal', label: 'Normal', tone: 'normal' },
 ];
 
 const EMPTY_COUNTS = {};

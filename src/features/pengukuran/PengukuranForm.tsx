@@ -7,8 +7,7 @@ import NumberSlider from '../../components/ui/NumberSlider';
 import StatusBadge from '../../components/ui/StatusBadge';
 import { useToast } from '../../components/ui/Toast';
 import CatatanField from './CatatanField';
-import { computeAllZScores } from './zScore';
-import { overallStatus, STATUS } from './statusGizi';
+import { computeAllZScores, overallStatus, STATUS } from './statusOverall';
 import { monthDiff } from '../../utils/monthDiff';
 import {
   useCreatePengukuran,
@@ -92,7 +91,7 @@ export default function PengukuranForm({ open, onClose, anak, existing, prefillF
         })
       : null;
 
-  const status = zScores ? overallStatus(zScores) : STATUS.UNKNOWN;
+  const ringkasan = zScores ? overallStatus(zScores) : null;
 
   const handleSubmit = () => {
     const payload = {
@@ -211,7 +210,7 @@ export default function PengukuranForm({ open, onClose, anak, existing, prefillF
             <span className="text-body-sm font-semibold text-deep-slate">
               Status Gizi:
             </span>
-            <StatusBadge status={status} />
+            <StatusBadge type={ringkasan?.type ?? 'status'} status={ringkasan?.status ?? STATUS.UNKNOWN} />
           </div>
         </div>
       </Modal>

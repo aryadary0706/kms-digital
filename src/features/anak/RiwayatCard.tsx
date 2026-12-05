@@ -3,10 +3,15 @@ import dayjs from 'dayjs';
 import Card from '../../components/ui/Card';
 import Button from '../../components/ui/Button';
 import StatusBadge from '../../components/ui/StatusBadge';
-import { classifyAll, indicatorLabel } from '../pengukuran/statusGizi';
-import { computeAllZScores } from '../pengukuran/zScore';
+import { classifyPengukuran } from '../pengukuran/statusOverall';
 
-const toZ = (v) => (v == null || v === '' ? null : Number(v));
+const INDICATOR_NAME = {
+  bbu: 'BB/U',
+  tbu: 'TB/U',
+  lku: 'LK/U',
+  gizi: 'Status gizi (BB/TB)',
+};
+const isFilled = (v) => v != null && v !== '';
 
 export default function RiwayatCard({ pengukuran, anak = null, onEdit, onDelete, canEdit = true }) {
   const {
@@ -16,35 +21,20 @@ export default function RiwayatCard({ pengukuran, anak = null, onEdit, onDelete,
     lingkar_kepala: lingkarKepala,
     lingkar_lengan: lila,
     note: catatan,
-    z_score_berat,
-    z_score_tinggi,
-    z_score_lingkar_kepala,
-    z_score_gizi,
   } = pengukuran;
 
-  // Hitung ulang dari data mentah + tanggal lahir terkini (sama seperti ChartWHO),
-  // supaya badge tidak basi bila tanggal lahir/gender anak diubah setelah pengukuran disimpan.
-  // Fallback ke z-score tersimpan bila data anak belum tersedia.
-  const zScores =
-    anak?.gender && anak?.tanggal_lahir && date
-      ? computeAllZScores({
-          berat: toZ(berat),
-          tinggi: toZ(tinggi),
-          lingkarKepala: toZ(lingkarKepala),
-          gender: anak.gender,
-          tanggalLahir: anak.tanggal_lahir,
-          tanggalPengukuran: dayjs(date).format('YYYY-MM-DD'),
-        })
-      : {
-          zScoreBB: toZ(z_score_berat),
-          zScoreTB: toZ(z_score_tinggi),
-          zScoreLK: toZ(z_score_lingkar_kepala),
-          zScoreGizi: toZ(z_score_gizi),
-        };
+  const { bbu, tbu, lku, gizi } = classifyPengukuran(pengukuran, anak);
+  const requiredData = {
+    bbu: [berat],
+    tbu: [tinggi],
+    lku: [lingkarKepala],
+    gizi: [berat, tinggi],
+  };
+  const statuses = { bbu, tbu, lku, gizi };
 
-  const { bbu, tbu, lku, bbtb:gizi } = classifyAll(zScores);
-  //const gizi = classifyGizi(zScores.zScoreGizi);
-
+  const needCheck = Object.entries(statuses)
+    .filter(([key, status]) => status === 'unknown' && requiredData[key].every(isFilled))
+    .map(([key]) => INDICATOR_NAME[key]);
   return (
     <Card>
       <div className="flex justify-between items-start gap-3 mb-3 flex-wrap">
@@ -52,10 +42,10 @@ export default function RiwayatCard({ pengukuran, anak = null, onEdit, onDelete,
           {date ? dayjs(date).format('DD MMMM YYYY') : '-'}
         </div>
         <div className="flex flex-wrap gap-1.5 justify-end">
-          <StatusBadge status={gizi} label={indicatorLabel('gizi', gizi)} />
-          <StatusBadge status={tbu} label={indicatorLabel('tbu', tbu)} />
-          <StatusBadge status={bbu} label={indicatorLabel('bbu', bbu)} />
-          <StatusBadge status={lku} label={indicatorLabel('lku', lku)} />
+          <StatusBadge type="gizi" status={gizi} />
+          <StatusBadge type="tbu" status={tbu} />
+          <StatusBadge type="bbu" status={bbu} />
+          <StatusBadge type="lku" status={lku} />
         </div>
       </div>
 
@@ -75,6 +65,17 @@ export default function RiwayatCard({ pengukuran, anak = null, onEdit, onDelete,
           </div>
         )}
       </div>
+
+      {needCheck.length > 0 && (
+        <div
+          role="alert"
+          className="px-[17px] py-[13px] bg-warning-bg text-warning-text rounded-default text-body-sm mb-[13px]"
+        >
+          <strong>Periksa kembali pengukuran!</strong> Pastikan tidak ada kesalahan
+          input berat, tinggi, lingkar kepala, maupun tanggal lahir anak.{' '}
+          {needCheck.join(', ')} tidak dapat dihitung.
+        </div>
+      )}
 
       {catatan && (
         <div className="px-[17px] py-[13px] bg-polar-mist rounded-default text-body-sm text-deep-slate mb-[13px]">

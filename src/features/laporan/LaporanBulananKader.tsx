@@ -23,10 +23,6 @@ import { printElementToPdf } from '../../utils/printElementToPdf';
 import { downloadCsv } from '../../utils/downloadBlob';
 import { LaporanKaderContent } from '../kader/LaporanKaderContent';
 
-type KaderLaporan = ReturnType<typeof aggregateKaderLaporan>;
-
-
-
 export default function LaporanBulananKader() {
   const navigate = useNavigate();
   const toast = useToast();

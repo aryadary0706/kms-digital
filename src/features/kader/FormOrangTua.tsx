@@ -83,7 +83,6 @@ export default function FormOrangTua({
               payload: {
                 email: values.email || undefined,
                 password: values.password || undefined,
-                password_confirmation: values.password_confirmation || undefined,
                 nama: values.nama,
                 username: values.username,
                 alamat: values.alamat,
