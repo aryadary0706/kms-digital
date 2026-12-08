@@ -10,22 +10,23 @@ interface ExportCsvDesaPayload {
 }
 
 
-export function useExportCsvDesa() {
+export function useExportXlsxDesa() {
   return useMutation({
     mutationFn: ({ desa, bulan, tahun, id }: ExportCsvDesaPayload) =>
       laporanApi.exportCsvDesa({ desa, bulan, tahun, id }) as unknown as Promise<Blob>,
     onSuccess: (blob, variables) => {
-      const name = `data-anak-${variables.tahun}-${variables.bulan}.csv`;
+      const name = `data-laporan-gizi-anak-${variables.desa}-${variables.id}-${variables.tahun}-${variables.bulan}.xlsx`;
       downloadBlob(blob as Blob, name);
     },
   });
 }
 
-export function useExportCsvKader() {
+export function useExportXlsxKader() {
   return useMutation({
-    mutationFn: () => laporanApi.exportCsvKader() as unknown as Promise<Blob>,
-    onSuccess: (blob) => {
-      downloadBlob(blob as Blob, 'data-anak.csv');
+    mutationFn: ({ bulan, tahun }: { bulan: string; tahun: string }) =>
+      laporanApi.exportCsvKader({ bulan, tahun }) as unknown as Promise<Blob>,
+    onSuccess: (blob, variables) => {
+      downloadBlob(blob as Blob, `data-anak-${variables.tahun}-${variables.bulan}.xlsx`);
     },
   });
 }

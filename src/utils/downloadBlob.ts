@@ -16,6 +16,6 @@ function escapeCsvCell(value: string | number | null | undefined): string {
 
 /** Unduh baris-baris data sebagai file CSV (UTF-8 dengan BOM supaya terbaca benar di Excel). */
 export function downloadCsv(rows: (string | number | null | undefined)[][], filename: string): void {
-  const csv = rows.map((row) => row.map(escapeCsvCell).join(',')).join('\r\n');
-  downloadBlob(new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8' }), filename);
+  const xlsx = rows.map((row) => row.map(escapeCsvCell).join(',')).join('\r\n');
+  downloadBlob(new Blob(['\uFEFF' + xlsx], { type: 'text/xlsx;charset=utf-8' }), filename);
 }

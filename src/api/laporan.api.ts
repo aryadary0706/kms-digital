@@ -4,13 +4,14 @@ export const laporanApi = {
   statistikGizi: (idDesa) => api.get(`/api/statistik-gizi/${idDesa}`),
 
   exportCsvDesa: ({ desa, bulan, tahun, id }) =>
-    api.get(`/api/export-data-anak-csv`, {
+    api.get(`/api/export-data-anak-xlsx`, {
       params: { desa, bulan, tahun, id },
       responseType: 'blob',
     }),
 
-  exportCsvKader: () =>
-    api.get(`/api/posyandu/data-anak/export-data-anak-csv`, {
+  exportCsvKader: ({ bulan, tahun }) =>
+    api.get(`/api/posyandu/export-data-anak-xlsx`, {
+      params: { bulan, tahun },
       responseType: 'blob',
     }),
 };

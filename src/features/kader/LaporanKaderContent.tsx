@@ -9,7 +9,8 @@ import Card from '../../components/ui/Card';
 import StatCard from '../../components/ui/StatCard';
 import ProgressBar from '../../components/ui/ProgressBar';
 import { aggregateKaderLaporan } from '../laporan/aggregateKader';
-import RekapPerBalitaTable, {type BalitaRow} from '../laporan/RekapPerBalitaTable';
+import { BBTB_LABEL } from '../pengukuran/statusGizi';
+import RekapPerBalitaTable, { type BalitaRow } from '../laporan/RekapPerBalitaTable';
 
 type KaderLaporan = ReturnType<typeof aggregateKaderLaporan>;
 
@@ -79,49 +80,54 @@ export function LaporanKaderContent({
           <RekapPerBalitaTable data={perBalita} />
         )}
       </Card>
-
-      <Card
-        title={`Belum Diukur Bulan Ini (${laporan.belumDiukurList.length})`}
-        className="mb-[17px]"
+      <div
+        className={`grid gap-[17px] mb-[17px] items-start ${
+          printMode ? 'grid-cols-2' : 'grid-cols-1 md:grid-cols-2'
+        }`}
       >
-        {laporan.belumDiukurList.length === 0 ? (
-          <div className="flex items-center gap-[13px] text-body-sm text-success">
-            <Check size={20} strokeWidth={2} />
-            Semua balita sudah diukur.
-          </div>
-        ) : (
-          <ul className="pl-[21px] m-0 space-y-[6px]">
-            {laporan.belumDiukurList.map((item) => (
-              <li key={item.id} className={`text-body-sm text-deep-slate ${avoidBreak}`}>
-                {item.nama}
-                {item.umurBulan != null && ` (${item.umurBulan} bulan)`}
-              </li>
-            ))}
-          </ul>
-        )}
-      </Card>
+        <Card
+          title={`Belum Diukur Bulan Ini (${laporan.belumDiukurList.length})`}
+        >
+          {laporan.belumDiukurList.length === 0 ? (
+            <div className="flex items-center gap-[13px] text-body-sm text-success">
+              <Check size={20} strokeWidth={2} />
+              Semua balita sudah diukur.
+            </div>
+          ) : (
+            <ul className="pl-[21px] m-0 space-y-[6px]">
+              {laporan.belumDiukurList.map((item) => (
+                <li key={item.id} className={`text-body-sm text-deep-slate ${avoidBreak}`}>
+                  {item.nama}
+                  {item.umurBulan != null && ` (${item.umurBulan} bulan)`}
+                </li>
+              ))}
+            </ul>
+          )}
+        </Card>
 
-      <Card title={`Perlu Perhatian (${laporan.perluPerhatian.length})`}>
-        {laporan.perluPerhatian.length === 0 ? (
-          <div className="flex items-center gap-[13px] text-body-sm text-success">
-            <Check size={20} strokeWidth={2} />
-            Tidak ada balita yang perlu perhatian khusus.
-          </div>
-        ) : (
-          <ul className="m-0 space-y-[8px]">
-            {laporan.perluPerhatian.map((item) => (
-              <li
-                key={item.id}
-                className={`text-body-sm text-deep-slate ${avoidBreak}`}
-              >
-                <span>
-                  <span className="font-semibold">{item.nama}</span> - {item.status}
-                </span>
-              </li>
-            ))}
-          </ul>
-        )}
-      </Card>
+        <Card title={`Perlu Perhatian (${laporan.perluPerhatian.length})`}>
+          {laporan.perluPerhatian.length === 0 ? (
+            <div className="flex items-center gap-[13px] text-body-sm text-success">
+              <Check size={20} strokeWidth={2} />
+              Tidak ada balita yang perlu perhatian khusus.
+            </div>
+          ) : (
+            <ul className="m-0 space-y-[8px]">
+              {laporan.perluPerhatian.map((item) => (
+                <li
+                  key={item.id}
+                  className={`text-body-sm text-deep-slate ${avoidBreak}`}
+                >
+                  <span>
+                    <span className="font-semibold">{item.nama}</span> -{' '}
+                    {BBTB_LABEL[item.status] ?? item.status}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </Card>
+      </div>
     </>
   );
 }

@@ -5,7 +5,7 @@ import { Download, Printer } from 'lucide-react';
 import Button from '../../components/ui/Button';
 import Card from '../../components/ui/Card';
 import { useToast } from '../../components/ui/Toast';
-import { useExportCsvDesa } from '../../queries/useExportQueries';
+import { useExportXlsxDesa } from '../../queries/useExportQueries';
 import { useSession } from '../auth/useSession';
 import { printElementToPdf } from '../../utils/printElementToPdf';
 
@@ -17,7 +17,7 @@ export default function ExportDesaForm({ posyanduList = EMPTY_POSYANDU_LIST, pri
   const { user } = useSession();
   const [isPrinting, setIsPrinting] = useState(false);
 
-  const exportCsv = useExportCsvDesa();
+  const exportCsv = useExportXlsxDesa();
 
   const onSubmitCsv = () => {
     form
@@ -145,7 +145,7 @@ export default function ExportDesaForm({ posyanduList = EMPTY_POSYANDU_LIST, pri
                 disabled={exportCsv.isPending}
                 loading={exportCsv.isPending}
               >
-                {exportCsv.isPending ? 'Mengunduh...' : 'Undug XLSX'}
+                {exportCsv.isPending ? 'Mengunduh...' : 'Unduh Excel'}
               </Button>
             </Form>
           </div>
