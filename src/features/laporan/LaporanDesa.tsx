@@ -108,9 +108,8 @@ export type RekapGroupChunks = (RekapColumnKey | RekapColumnKey[])[];
 
 /** Susunan kolom tabel rekap untuk PDF, supaya muat di lebar kertas A4. */
 export const PRINT_GROUP_CHUNKS: RekapGroupChunks = [
-  ['posyandu', 'jumlahBalita', 'beratBadan'],
-  ['tinggiBadan', 'lingkarKepala'],
-  ['statusGizi'],
+  ['posyandu', 'jumlahBalita', 'beratBadan', 'tinggiBadan'],
+  ['lingkarKepala', 'statusGizi']
 ];
 
 const ALL_COLUMNS: RekapColumnKey[] = [
@@ -146,9 +145,7 @@ export function RekapTabel({
   distribusiTB: Record<string, number>;
   distribusiLK: Record<string, number>;
   distribusiGizi: Record<string, number>;
-  /** Pecah kolom menjadi beberapa tabel bertumpuk. Default: satu tabel berisi semua kolom. */
   groupChunks?: RekapGroupChunks;
-  /** Mode cetak PDF: semua baris tampil, tanpa pagination, scroll, dan header sticky. */
   printMode?: boolean;
 }) {
   const distribusiMap = {

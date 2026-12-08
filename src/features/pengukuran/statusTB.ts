@@ -55,8 +55,8 @@ export const TBU_LABEL = {
 
 // Label untuk badge di kartu riwayat.
 export const TBU_BADGE_LABEL = {
-  [TBU.SANGAT_PENDEK]: 'TB: Stunting Parah',
-  [TBU.PENDEK]: 'TB: Stunting',
+  [TBU.SANGAT_PENDEK]: 'TB: Sangat Pendek',
+  [TBU.PENDEK]: 'TB: Pendek',
   [TBU.NORMAL]: 'TB: Normal',
   [TBU.TINGGI]: 'TB: Tinggi',
 };

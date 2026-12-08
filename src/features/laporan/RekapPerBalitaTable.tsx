@@ -51,11 +51,11 @@ export type RekapBalitaColumnKey = 'nama' | 'tanggalUkur' | GroupField;
 export type RekapBalitaGroupChunks = (RekapBalitaColumnKey | RekapBalitaColumnKey[])[];
 
 /** Susunan kolom untuk PDF supaya muat di lebar A4. Nama diulang agar tiap tabel tetap terbaca. */
-export const PRINT_BALITA_GROUP_CHUNKS: RekapBalitaGroupChunks = [
-  ['nama', 'tanggalUkur', 'bbu'],
-  ['tbu', 'lku'],
-  ['gizi'],
-];
+// export const PRINT_BALITA_GROUP_CHUNKS: RekapBalitaGroupChunks = [
+//   ['nama', 'tanggalUkur', 'bbu'],
+//   ['tbu', 'lku'],
+//   ['gizi'],
+// ];
 
 const ALL_COLUMNS: RekapBalitaColumnKey[] = ['nama', 'tanggalUkur', 'bbu', 'tbu', 'lku', 'gizi'];
 

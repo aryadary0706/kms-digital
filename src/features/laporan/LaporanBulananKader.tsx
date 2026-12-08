@@ -66,7 +66,7 @@ export default function LaporanBulananKader() {
       rekapPerBalitaCsvRows(perBalita),
       `Rekap-Gizi-per-Balita-${dayjs().format('YYYY-MM-DD')}.csv`
     );
-    toast.success('Data CSV berhasil diunduh');
+    toast.success('Data Tabel berhasil diunduh');
   };
 
   const handleDownloadPdf = async () => {
@@ -93,7 +93,7 @@ export default function LaporanBulananKader() {
         leadingIcon={<Download size={16} strokeWidth={1.75} />}
         onClick={handleDownloadCsv}
       >
-        Unduh CSV
+        Unduh Excel
       </Button>
       <Button
         variant="default"

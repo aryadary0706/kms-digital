@@ -86,7 +86,7 @@ export default function ExportDesaForm({ posyanduList = EMPTY_POSYANDU_LIST, pri
           <div className="space-y-[13px]">
             <div>
               <p className="text-body-sm font-semibold text-deep-slate">
-                Ekspor CSV data pengukuran
+                Ekspor tabel data pengukuran
               </p>
               <p className="text-caption text-graphite mt-1">
                 Pilih bulan dan posyandu untuk mengunduh detail pengukuran balita.
@@ -145,7 +145,7 @@ export default function ExportDesaForm({ posyanduList = EMPTY_POSYANDU_LIST, pri
                 disabled={exportCsv.isPending}
                 loading={exportCsv.isPending}
               >
-                {exportCsv.isPending ? 'Mengunduh...' : 'Unduh CSV'}
+                {exportCsv.isPending ? 'Mengunduh...' : 'Undug XLSX'}
               </Button>
             </Form>
           </div>
