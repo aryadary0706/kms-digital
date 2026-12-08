@@ -181,7 +181,7 @@ export default function RegisterTenagaKesehatan() {
     { label: "Total Tenaga Kesehatan", value: rows.length },
     {
       label: "Tersebar di",
-      value: new Set(rows.flatMap((r) => { const id = r.desa?.id ?? r.id_desa; return id ? [id] : []; })).size + " desa",
+      value: new Set(rows.flatMap((r) => { const id = r.desa?.id ?? r.id_desa; return id ? [id] : []; })).size + " Kelurahan",
       accent: "neutral",
     },
     {
@@ -197,7 +197,7 @@ export default function RegisterTenagaKesehatan() {
     { accessorKey: "email", header: "Email", enableSorting: true },
     {
       id: "desa",
-      header: "Desa",
+      header: "Kelurahan",
       accessorFn: (row) => row.desa?.name ?? "N/A",
       enableSorting: true,
     },
@@ -381,14 +381,14 @@ export default function RegisterTenagaKesehatan() {
           </Form.Item>
           <Form.Item
             name="desa"
-            label={<span className="text-body-sm font-medium text-deep-slate">kelurahan</span>}
+            label={<span className="text-body-sm font-medium text-deep-slate">Kelurahan</span>}
             rules={[{ required: true, message: "kelurahan masih kosong" }]}
           >
             <Select
               listHeight={200}
               optionFilterProp="children"
               showSearch
-              placeholder="Pilih Desa"
+              placeholder="Pilih Kelurahan"
               disabled={desaLoading}
               className="h-[52px]"
             >
