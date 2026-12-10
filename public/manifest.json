@@ -9,13 +9,13 @@
       "type": "image/x-icon"
     },
     {
-      "src": "invisible-logo-kota-cimahi.png",
-      "type": "image/png",
+      "src": "192_icon_cimahi.jpg",
+      "type": "image/jpeg",
       "sizes": "192x192",
       "purpose": "any maskable"
     },
     {
-      "src": "invisible-logo-kota-cimahi.png",
+      "src": "512_logo_cimahi.png",
       "type": "image/png",
       "sizes": "512x512",
       "purpose": "any maskable"
