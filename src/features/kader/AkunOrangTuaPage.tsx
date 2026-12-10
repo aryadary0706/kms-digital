@@ -133,7 +133,7 @@ export default function AkunOrangTuaPage() {
         dataTourId="kader-orangtua-header"
         action={
           <Button
-            variant="ghost"
+            variant="danger"
             size="md"
             leadingIcon={<ArrowLeft size={18} strokeWidth={2} />}
             onClick={() => navigate('/kader/balita')}

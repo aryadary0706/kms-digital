@@ -27,7 +27,7 @@ export default function Post() {
     description: item.nama,
     role: item.role,
     content: dayjs(item.time).format("DD MMMM YYYY"),
-    jawaban: item.jawaban_tenaga_kesehatan || [],
+    jawaban: item.comments ?? [],
     id: item.post_id,
     user_id: item.user_id ?? item.id_user,
   }));
@@ -130,11 +130,10 @@ export default function Post() {
                   </p>
                   <p className="text-caption text-graphite">
                     <span
-                      className={`font-medium ${
-                        item.role === "ORANG_TUA"
+                      className={`font-medium ${item.role === "ORANG_TUA"
                           ? "text-primary-600"
                           : "text-deep-slate"
-                      }`}
+                        }`}
                     >
                       {item.role === "ORANG_TUA"
                         ? "Orang Tua"
@@ -167,28 +166,28 @@ export default function Post() {
               {item.jawaban.length > 0 && (
                 <div className="mt-[17px] p-[17px] bg-polar-mist rounded-default space-y-[13px]">
                   <p className="text-caption font-semibold uppercase tracking-wider text-deep-slate">
-                    Jawaban
+                    Jawaban Terbaru
                   </p>
-                  {item.jawaban.map((j, idx) => {
-                    const ts = j.waktu ?? j.time ?? j.created_at ?? j.tanggal;
-                    const valid = ts && dayjs(ts).isValid();
-                    const stableKey =
-                      j.comment_id ?? j.id ?? `${item.id}-${ts ?? idx}`;
-                    return (
-                      <div
-                        key={stableKey}
-                        className="pb-[13px] border-b border-light-ash last:border-0 last:pb-0"
-                      >
-                        <p className="text-body-sm text-deep-slate">
-                          <strong className="font-semibold">{j.nama}</strong>:{" "}
-                          {j.content}
-                        </p>
-                        <p className="text-caption text-graphite mt-1">
-                          {valid ? dayjs(ts).format("DD MMMM YYYY") : ""}
-                        </p>
-                      </div>
-                    );
-                  })}
+                  {[...item.jawaban]
+                    .sort((a, b) => dayjs(b.time).valueOf() - dayjs(a.time).valueOf()).slice(0, 1).map((j, idx) => {
+                      const ts = j.time;
+                      const valid = ts && dayjs(ts).isValid();
+                      const stableKey = j.comment_id ?? `${item.id}-${ts ?? idx}`;
+                      return (
+                        <div
+                          key={stableKey}
+                          className="pb-[13px] border-b border-light-ash last:border-0 last:pb-0"
+                        >
+                          <p className="text-body-sm text-deep-slate">
+                            <strong className="font-semibold">{j.nama}</strong>:{" "}
+                            {j.content}
+                          </p>
+                          <p className="text-caption text-graphite mt-1">
+                            {valid ? dayjs(ts).format("DD MMMM YYYY") : ""}
+                          </p>
+                        </div>
+                      );
+                    })}
                 </div>
               )}
             </article>

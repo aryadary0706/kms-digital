@@ -108,7 +108,7 @@ export default function DetailAnak() {
 
         <div className="px-4 py-6 max-w-4xl mx-auto">
           <Button
-            variant="ghost"
+            variant="danger"
             size="sm"
             leadingIcon={<ArrowLeft size={16} strokeWidth={1.75} />}
             onClick={() => navigate(-1)}

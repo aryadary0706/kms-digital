@@ -95,39 +95,6 @@ const GROUPS: {
   { label: 'Status Gizi', field: 'gizi', distribusi: 'distribusiGizi', order: BBTB_ORDER, toneMap: GIZI_TONE_MAP },
 ];
 
-export type RekapColumnKey =
-  | 'posyandu'
-  | 'jumlahBalita'
-  | 'beratBadan'
-  | 'tinggiBadan'
-  | 'lingkarKepala'
-  | 'statusGizi';
-
-/** Tiap item = satu tabel; tabel berikutnya disusun di bawahnya. */
-export type RekapGroupChunks = (RekapColumnKey | RekapColumnKey[])[];
-
-/** Susunan kolom tabel rekap untuk PDF, supaya muat di lebar kertas A4. */
-export const PRINT_GROUP_CHUNKS: RekapGroupChunks = [
-  ['posyandu', 'jumlahBalita', 'beratBadan', 'tinggiBadan'],
-  ['lingkarKepala', 'statusGizi']
-];
-
-const ALL_COLUMNS: RekapColumnKey[] = [
-  'posyandu',
-  'jumlahBalita',
-  'beratBadan',
-  'tinggiBadan',
-  'lingkarKepala',
-  'statusGizi',
-];
-
-const COLUMN_FIELD: Partial<Record<RekapColumnKey, GroupField>> = {
-  beratBadan: 'beratBadan',
-  tinggiBadan: 'tinggiBadan',
-  lingkarKepala: 'lingkarKepala',
-  statusGizi: 'gizi',
-};
-
 const HEADER_ROW_CLASS = 'sticky top-0 z-30';
 const SUBHEADER_ROW_CLASS = 'sticky top-[44px] z-20';
 
@@ -137,7 +104,6 @@ export function RekapTabel({
   distribusiTB,
   distribusiLK,
   distribusiGizi,
-  groupChunks,
   printMode = false,
 }: {
   perPosyandu: PerPosyanduSummary[];
@@ -145,7 +111,6 @@ export function RekapTabel({
   distribusiTB: Record<string, number>;
   distribusiLK: Record<string, number>;
   distribusiGizi: Record<string, number>;
-  groupChunks?: RekapGroupChunks;
   printMode?: boolean;
 }) {
   const distribusiMap = {
@@ -170,52 +135,45 @@ export function RekapTabel({
   }
 
   const rows = printMode ? perPosyandu : pageRows;
-  const chunks = (groupChunks ?? [ALL_COLUMNS]).map((c) => (Array.isArray(c) ? c : [c]));
   const headerRowClass = printMode ? '' : HEADER_ROW_CLASS;
   const subheaderRowClass = printMode ? '' : SUBHEADER_ROW_CLASS;
   const wrapperCls = printMode
     ? 'rounded-default border-2 border-light-ash'
     : 'max-h-[70vh] overflow-auto rounded-default border-2 border-light-ash';
 
-  const cellCls =
-    'px-[13px] py-[10px] text-body-sm text-center tabular-nums whitespace-nowrap align-middle';
-  const headCls =
-    'px-[13px] py-[10px] text-caption font-semibold text-white text-center align-middle whitespace-nowrap';
+  // Di PDF semua kolom harus muat selebar A4 landscape (~1030px), jadi sel dibuat ringkas
+  // dan teks header/nama posyandu boleh turun baris.
+  const cellCls = printMode
+    ? 'px-[4px] py-[6px] text-[11px] leading-tight text-center tabular-nums align-middle'
+    : 'px-[13px] py-[10px] text-body-sm text-center tabular-nums whitespace-nowrap align-middle';
+  const headCls = printMode
+    ? 'px-[4px] py-[6px] text-[10px] leading-tight font-semibold text-white text-center align-middle'
+    : 'px-[13px] py-[10px] text-caption font-semibold text-white text-center align-middle whitespace-nowrap';
+  const nameCellCls = printMode
+    ? 'px-[6px] py-[6px] text-[11px] leading-tight text-center font-medium align-middle'
+    : 'px-[13px] py-[10px] text-body-sm text-center font-medium align-middle';
 
-  const renderTable = (columns: RekapColumnKey[], chunkIdx: number) => {
-    const showPosyandu = columns.includes('posyandu');
-    const showJumlah = columns.includes('jumlahBalita');
-    const chunkGroups = groups.filter((g) =>
-      columns.some((c) => COLUMN_FIELD[c] === g.field)
-    );
-    const hasLeadingCols = showPosyandu || showJumlah;
-    // Kolom paling kiri tabel tidak butuh border kiri; awal grup berikutnya diberi pemisah tebal.
-    const groupBorder = (variant: 'header' | 'cell', gIdx: number, sIdx: number) => {
-      if (gIdx === 0 && sIdx === 0 && !hasLeadingCols) return 'border-l-0';
-      return indicatorGroupBorderClass(variant, gIdx > 0 && sIdx === 0);
-    };
-    const jumlahBorder = (variant: 'header' | 'cell') =>
-      showPosyandu ? indicatorGroupBorderClass(variant, false) : 'border-l-0';
+  // Awal tiap grup indikator (selain yang pertama) diberi pemisah tebal.
+  const groupBorder = (variant: 'header' | 'cell', gIdx: number, sIdx: number) =>
+    indicatorGroupBorderClass(variant, gIdx > 0 && sIdx === 0);
+  const jumlahBorder = (variant: 'header' | 'cell') => indicatorGroupBorderClass(variant, false);
 
-    return (
-      <div key={chunkIdx} className={wrapperCls}>
+  return (
+    <div className="space-y-[17px]">
+      <div className={wrapperCls}>
         <table className="w-full border-collapse text-charcoal">
           <thead>
             <tr>
-              {showPosyandu && (
-                <th rowSpan={2} className={`${headCls} ${headerRowClass} bg-primary-600 border-l-0`}>
-                  Posyandu
-                </th>
-              )}
-              {showJumlah && (
-                <th
-                  rowSpan={2}
-                  className={`${headCls} ${headerRowClass} bg-primary-600 ${jumlahBorder('header')}`}
-                >
-                  Jumlah Balita
-                </th>
-              )}
-              {chunkGroups.map((g, gIdx) => (
+              <th rowSpan={2} className={`${headCls} ${headerRowClass} bg-primary-600 border-l-0`}>
+                Posyandu
+              </th>
+              <th
+                rowSpan={2}
+                className={`${headCls} ${headerRowClass} bg-primary-600 ${jumlahBorder('header')}`}
+              >
+                Jumlah Balita
+              </th>
+              {groups.map((g, gIdx) => (
                 <th
                   key={g.field}
                   colSpan={g.statuses.length}
@@ -226,7 +184,7 @@ export function RekapTabel({
               ))}
             </tr>
             <tr>
-              {chunkGroups.flatMap((g, gIdx) =>
+              {groups.flatMap((g, gIdx) =>
                 g.statuses.map((s, sIdx) => {
                   const toneKey = g.toneMap[s] ?? s;
                   const label = g.field === 'gizi' ? BBTB_LABEL[s] ?? s : LABEL_MAP[s] ?? s;
@@ -248,17 +206,9 @@ export function RekapTabel({
                 key={p.id}
                 className={`border-b-2 border-light-ash ${idx % 2 === 1 ? 'bg-faint-fog' : 'bg-white'}`}
               >
-                {showPosyandu && (
-                  <td className="px-[13px] py-[10px] text-body-sm text-center font-medium align-middle">
-                    {p.nama}
-                  </td>
-                )}
-                {showJumlah && (
-                  <td className={`${cellCls} ${jumlahBorder('cell')}`}>
-                    {p.total}
-                  </td>
-                )}
-                {chunkGroups.flatMap((g, gIdx) => {
+                <td className={nameCellCls}>{p.nama}</td>
+                <td className={`${cellCls} ${jumlahBorder('cell')}`}>{p.total}</td>
+                {groups.flatMap((g, gIdx) => {
                   const cat = p[g.field] ?? {};
                   return g.statuses.map((s, sIdx) => {
                     const v = Number(cat[s] || 0);
@@ -279,17 +229,9 @@ export function RekapTabel({
               </tr>
             ))}
             <tr className="border-t-2 border-primary-600/40 font-semibold bg-primary-50">
-              {showPosyandu && (
-                <td className="px-[13px] py-[10px] text-body-sm text-center align-middle">
-                  Total
-                </td>
-              )}
-              {showJumlah && (
-                <td className={`${cellCls} ${jumlahBorder('cell')}`}>
-                  {sumCat(distribusiBB)}
-                </td>
-              )}
-              {chunkGroups.flatMap((g, gIdx) => {
+              <td className={nameCellCls}>Total</td>
+              <td className={`${cellCls} ${jumlahBorder('cell')}`}>{sumCat(distribusiBB)}</td>
+              {groups.flatMap((g, gIdx) => {
                 const dist = distribusiMap[g.distribusi];
                 return g.statuses.map((s, sIdx) => {
                   const v = Number(dist[s] || 0);
@@ -307,12 +249,6 @@ export function RekapTabel({
           </tbody>
         </table>
       </div>
-    );
-  };
-
-  return (
-    <div className="space-y-[17px]">
-      {chunks.map((columns, idx) => renderTable(columns, idx))}
       {!printMode && <TablePagination {...paginationProps} />}
     </div>
   );
@@ -406,7 +342,6 @@ function LaporanDesaContent({
           distribusiTB={agg.distribusiTB}
           distribusiLK={agg.distribusiLK}
           distribusiGizi={agg.distribusiGizi}
-          groupChunks={printMode ? PRINT_GROUP_CHUNKS : undefined}
           printMode={printMode}
         />
       </Card>
@@ -466,7 +401,7 @@ const LaporanDesa = function LaporanDesa({ ref }: { ref?: Ref<HTMLDivElement> })
 
       {/* Versi cetak PDF: disembunyikan di luar layar. Ref dipasang di elemen dalam,
           karena html2pdf meng-clone elemen itu saja (tanpa posisi off-screen pembungkusnya). */}
-      <div aria-hidden="true" className="fixed top-0 left-[-10000px] w-[760px] pointer-events-none">
+      <div aria-hidden="true" className="fixed top-0 left-[-10000px] w-[1030px] pointer-events-none">
         <div ref={ref} className="flex flex-col gap-[17px] bg-faint-fog">
           <LaporanDesaContent agg={agg} isError={isError} printMode />
         </div>

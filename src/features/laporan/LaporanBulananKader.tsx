@@ -123,7 +123,7 @@ export default function LaporanBulananKader() {
 
       <div className="max-w-page mx-auto px-[17px] md:px-[25px] py-[33px]">
         <Button
-          variant="ghost"
+          variant="danger"
           size="sm"
           leadingIcon={<ArrowLeft size={16} strokeWidth={1.75} />}
           onClick={() => navigate(-1)}

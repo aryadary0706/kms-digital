@@ -30,7 +30,7 @@ export default defineConfig(({ mode }) => {
     VitePWA({
       registerType: 'autoUpdate',
       injectRegister: 'auto',
-      includeAssets: ['favicon.ico', 'logo-kota-cimahi.jpeg','invisible-logo-kota-cimahi.png'],
+      includeAssets: ['favicon.ico', 'logo-kota-cimahi.jpeg','invisible-logo-kota-cimahi.png', '192_icon_cimahi.jpg', '512_logo_cimahi.png'],
       manifest: {
         name: 'KMS Digital - Cibabat',
         short_name: 'KMS Digital',
@@ -46,22 +46,16 @@ export default defineConfig(({ mode }) => {
         categories: ['health', 'medical', 'education'],
         icons: [
           {
-            src: 'logo-kota-cimahi.jpeg',
+            src: '/192_icon_cimahi.jpg',
             sizes: '192x192',
             type: 'image/jpeg',
             purpose: 'any',
           },
           {
-            src: 'logo-kota-cimahi.jpeg',
+            src: '/512_logo_cimahi.png',
             sizes: '512x512',
-            type: 'image/jpeg',
+            type: 'image/png',
             purpose: 'any',
-          },
-          {
-            src: 'logo-kota-cimahi.jpeg',
-            sizes: '512x512',
-            type: 'image/jpeg',
-            purpose: 'maskable',
           },
         ],
       },

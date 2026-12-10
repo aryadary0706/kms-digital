@@ -13,7 +13,17 @@ interface Post {
   time?: string;
   user_id?: number;
   id_user?: number;
-  jawaban_tenaga_kesehatan?: any[];
+  read?: number;
+  comments?: PostComment[];
+}
+
+export interface PostComment {
+  comment_id: number;
+  user_id: number;
+  nama: string;
+  role: string;
+  content: string;
+  time: string;
 }
 
 interface CreatePostPayload {

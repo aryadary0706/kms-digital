@@ -190,9 +190,11 @@ export default function LoginPortal() {
               to="/"
               className="flex items-center gap-[10px]"
             >
-              <span className="flex items-center justify-center w-[36px] h-[36px] rounded-full bg-primary-500 text-white">
-                <Heart size={18} strokeWidth={2.25} fill="currentColor" fillOpacity={0.25} />
-              </span>
+              <img
+                src="/invinsible-logo-kota-cimahi.png"
+                alt="Logo Kota Cimahi"
+                className="h-10 w-10 shrink-0 object-contain"
+              />
               <span className="flex flex-col leading-[1.1]">
                 <span className="text-heading-sm font-bold text-deep-slate tracking-tight">
                   KMS Digital

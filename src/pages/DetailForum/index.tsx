@@ -10,10 +10,7 @@ import avatar from "../../assets/icon/user.png";
 import { useToast } from "../../components/ui/Toast";
 import { useSession } from "../../features/auth/useSession";
 import { usePostDetail } from "../../queries/usePostQueries";
-import {
-  useCommentList,
-  useCreateComment,
-} from "../../queries/useCommentQueries";
+import { useCreateComment } from "../../queries/useCommentQueries";
 
 export default function DetailForum() {
   const { id } = useParams();
@@ -24,10 +21,10 @@ export default function DetailForum() {
   const toast = useToast();
 
   const { data: detailPost, isLoading: postLoading } = usePostDetail(id);
-  const { data: comment = [], isLoading: commentLoading } = useCommentList(id);
+  const comments = detailPost?.comments ?? [];
   const createComment = useCreateComment();
 
-  const isLoading = postLoading || commentLoading;
+  const isLoading = postLoading;
 
   const onFinish = (values) => {
     createComment.mutate(
@@ -140,14 +137,14 @@ export default function DetailForum() {
 
         <section className="space-y-[17px]">
           <h2 className="text-overline text-graphite">
-            Komentar ({comment.length})
+            Komentar ({comments.length})
           </h2>
-          {!commentLoading && comment.length === 0 ? (
+          {!postLoading && comments.length === 0 ? (
             <div className="text-center py-[25px] text-body-sm text-graphite bg-white border border-light-ash rounded-default">
               Belum ada komentar
             </div>
           ) : (
-            comment.map((item) => (
+            comments.map((item) => (
               <article
                 key={item.comment_id || item.time}
                 className="bg-white border border-light-ash rounded-default p-[17px]"
