@@ -1,8 +1,25 @@
-import { defineConfig } from 'vite';
+import { defineConfig, loadEnv } from 'vite';
 import react from '@vitejs/plugin-react';
 import { VitePWA } from 'vite-plugin-pwa';
 
-export default defineConfig({
+const escapeRegExp = (str) => str.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&');
+
+export default defineConfig(({ mode }) => {
+  const env = loadEnv(mode, process.cwd(), '');
+  if (!env.VITE_BASE_URL) {
+    throw new Error('VITE_BASE_URL belum diset di file .env');
+  }
+  // Origin API diambil dari .env saat build. Dipakai sebagai RegExp (bukan closure)
+  // karena urlPattern diserialisasi ke service worker dan tidak membawa variabel Node.
+  const apiOrigin = escapeRegExp(new URL(env.VITE_BASE_URL).origin);
+  const publicApiPattern = new RegExp(
+    `^${apiOrigin}/api/(artikel|kategori|desa|posyandu)`
+  );
+  const privateApiPattern = new RegExp(
+    `^${apiOrigin}/api/(anak|pengukuran|laporan|orang-tua|post|comment|profile)`
+  );
+
+  return {
   plugins: [
     react({
       include: /\.(jsx|js|tsx|ts)$/,
@@ -13,7 +30,7 @@ export default defineConfig({
     VitePWA({
       registerType: 'autoUpdate',
       injectRegister: 'auto',
-      includeAssets: ['favicon.ico', 'logo-kota-cimahi.jpeg','logo192.png', 'logo512.png', 'robots.txt'],
+      includeAssets: ['favicon.ico', 'logo-kota-cimahi.jpeg','invisible-logo-kota-cimahi.png'],
       manifest: {
         name: 'KMS Digital - Cibabat',
         short_name: 'KMS Digital',
@@ -57,9 +74,7 @@ export default defineConfig({
         navigateFallbackDenylist: [/^\/api\//],
         runtimeCaching: [
           {
-            urlPattern: ({ url }) =>
-              url.origin === 'https://api.kmslebakwangi.com' &&
-              /\/api\/(artikel|kategori|desa|posyandu)/.test(url.pathname),
+            urlPattern: publicApiPattern,
             handler: 'NetworkFirst',
             options: {
               cacheName: 'api-public-cache',
@@ -69,11 +84,7 @@ export default defineConfig({
             },
           },
           {
-            urlPattern: ({ url }) =>
-              url.origin === 'https://api.kmslebakwangi.com' &&
-              /\/api\/(anak|pengukuran|laporan|orang-tua|post|comment|profile)/.test(
-                url.pathname
-              ),
+            urlPattern: privateApiPattern,
             handler: 'NetworkFirst',
             options: {
               cacheName: 'api-private-cache',
@@ -133,4 +144,5 @@ export default defineConfig({
     setupFiles: ['./src/setupTests.ts'],
     css: false,
   },
+  };
 });

@@ -27,7 +27,7 @@ const queryClient = new QueryClient({
 function buildTheme() {
   return {
     token: {
-      colorPrimary: cssColor('--color-primary-500', '#FF7070'),
+      colorPrimary: cssColor('--color-primary-500', '#2630e8'),
       fontFamily: 'Sen, Inter, system-ui, sans-serif',
       borderRadius: 8,
     },

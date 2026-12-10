@@ -14,14 +14,11 @@ import { pengukuranApi } from '../../api/pengukuran.api';
 import { useSession } from '../auth/useSession';
 import { qk } from '../../queries/keys';
 import { aggregateKaderLaporan, aggregateKaderPerBalita } from './aggregateKader';
-import {
-  rekapPerBalitaCsvRows,
-} from './RekapPerBalitaTable';
 import ErrorState from '../../components/ui/ErrorState';
 import { useToast } from '../../components/ui/Toast';
 import { printElementToPdf } from '../../utils/printElementToPdf';
-import { downloadCsv } from '../../utils/downloadBlob';
 import { LaporanKaderContent } from '../kader/LaporanKaderContent';
+import { useExportXlsxKader } from '../../queries/useExportQueries';
 
 export default function LaporanBulananKader() {
   const navigate = useNavigate();
@@ -31,6 +28,7 @@ export default function LaporanBulananKader() {
   const bulan = dayjs().format('YYYY-MM');
   const { role } = useSession();
   const { data: anakList, isLoading: anakLoading, isError: anakError, refetch: refetchAnak } = useAnakList();
+  const exportXlsx = useExportXlsxKader();
 
   const pengukuranQueries = useQueries({
     queries: (anakList ?? []).map((anak) => ({
@@ -61,12 +59,15 @@ export default function LaporanBulananKader() {
 
   const isLoading = anakLoading || isFetchingPengukuran;
 
-  const handleDownloadCsv = () => {
-    downloadCsv(
-      rekapPerBalitaCsvRows(perBalita),
-      `Rekap-Gizi-per-Balita-${dayjs().format('YYYY-MM-DD')}.csv`
-    );
-    toast.success('Data Tabel berhasil diunduh');
+  const handleDownloadXlsx = () => {
+    const now = dayjs();
+    exportXlsx.mutate({ bulan: now.format('MM'), tahun: now.format('YYYY') }, {
+      onSuccess: () => toast.success('Data Tabel berhasil diunduh'),
+      onError: (err) => {
+        console.error('Laporan bulanan kader XLSX export error:', err);
+        toast.error('Gagal mengunduh data Excel');
+      },
+    });
   };
 
   const handleDownloadPdf = async () => {
@@ -91,9 +92,11 @@ export default function LaporanBulananKader() {
         variant="secondary"
         size="sm"
         leadingIcon={<Download size={16} strokeWidth={1.75} />}
-        onClick={handleDownloadCsv}
+        onClick={handleDownloadXlsx}
+        loading={exportXlsx.isPending}
+        disabled={exportXlsx.isPending}
       >
-        Unduh Excel
+        {exportXlsx.isPending ? 'Mengunduh...' : 'Unduh Excel'}
       </Button>
       <Button
         variant="default"

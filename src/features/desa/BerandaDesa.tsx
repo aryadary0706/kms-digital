@@ -36,7 +36,7 @@ export default function BerandaDesa() {
       <Navbar isLogin />
       <PageHeader
         title={`Kelurahan ${user?.nama_desa ?? user?.desa_name ?? ''}`}
-        eyebrow="Pemerintah Desa"
+        eyebrow="Pemerintah Kelurahan"
         subtitle="Rekap gizi balita dan kelola acara posyandu."
         dataTourId="desa-header"
       />

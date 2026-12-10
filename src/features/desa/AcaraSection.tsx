@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import dayjs from 'dayjs';
 import { Form, Input, DatePicker } from 'antd';
 import { ExclamationCircleOutlined } from '@ant-design/icons';
@@ -11,6 +11,8 @@ import {
   useCreateReminder,
   useDeleteReminder,
 } from '../../queries/useReminderQueries';
+import type { Reminder } from '../../types';
+import EditAcaraModal from './EditAcaraModal';
 
 export default function AcaraSection() {
   const toast = useToast();
@@ -19,6 +21,7 @@ export default function AcaraSection() {
   const { data: reminders, isLoading } = useReminderList();
   const createMutation = useCreateReminder();
   const deleteMutation = useDeleteReminder();
+  const [editing, setEditing] = useState<Reminder | null>(null);
 
   const onSubmit = () => {
     form
@@ -125,6 +128,14 @@ export default function AcaraSection() {
                 {acara.deskripsi && <div className="text-base mt-1 break-words">{acara.deskripsi}</div>}
               </div>
               <Button
+                variant="default"
+                size="sm"
+                onClick={() => setEditing(acara)}
+                className="shrink-0 ml-auto"
+              >
+                Edit
+              </Button>
+              <Button
                 variant="danger"
                 size="sm"
                 onClick={() => handleDelete(acara.id, acara.judul)}
@@ -136,6 +147,8 @@ export default function AcaraSection() {
           ))}
         </div>
       </Card>
+
+      <EditAcaraModal acara={editing} onClose={() => setEditing(null)} />
     </section>
   );
 }

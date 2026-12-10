@@ -1,7 +1,28 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import dayjs from 'dayjs';
 import { BarChart3, CalendarDays, LogOut, Users, Lock } from 'lucide-react';
 import Button from '../../components/ui/Button';
+
+const BELOW_MD_QUERY = '(max-width: 767px)';
+
+function useIsBelowMd() {
+  const getMatch = () =>
+    typeof window !== 'undefined' &&
+    typeof window.matchMedia === 'function' &&
+    window.matchMedia(BELOW_MD_QUERY).matches;
+
+  const [isBelowMd, setIsBelowMd] = useState(getMatch);
+
+  useEffect(() => {
+    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return;
+    const mql = window.matchMedia(BELOW_MD_QUERY);
+    const onChange = (e: MediaQueryListEvent) => setIsBelowMd(e.matches);
+    mql.addEventListener('change', onChange);
+    return () => mql.removeEventListener('change', onChange);
+  }, []);
+
+  return isBelowMd;
+}
 
 export default function PosyanduHeader({
   userName,
@@ -17,6 +38,7 @@ export default function PosyanduHeader({
 }) {
   const bulanLabel = dayjs().format('MMMM YYYY');
   const persen = totalCount ? Math.round((sudahCount / totalCount) * 100) : 0;
+  const ButtonSize = useIsBelowMd() ? 'sm' : 'md';
 
   return (
     <header className="bg-white border-b border-light-ash">
@@ -26,7 +48,7 @@ export default function PosyanduHeader({
             <p className="text-caption font-bold uppercase tracking-[0.12em] text-primary-600 mb-[13px]">
               Posyandu · {bulanLabel}
             </p>
-            <h1 className="text-display font-bold text-deep-slate truncate leading-[1.05] tracking-tight">
+            <h1 className="text-3xl md:text-display font-bold text-deep-slate truncate leading-[1.05] tracking-tight">
               Halo, {userName ?? 'Kader'}
             </h1>
             {posyanduName && (
@@ -38,7 +60,7 @@ export default function PosyanduHeader({
           <div className="flex flex-wrap gap-[8px] w-full md:w-auto">
             <Button
               variant="default"
-              size="md"
+              size={ButtonSize}
               leadingIcon={<CalendarDays size={18} strokeWidth={2} />}
               onClick={onAcara}
             >
@@ -46,7 +68,7 @@ export default function PosyanduHeader({
             </Button>
             <Button
               variant="default"
-              size="md"
+              size={ButtonSize}
               leadingIcon={<Users size={18} strokeWidth={2} />}
               onClick={onAkunOrangTua}
               data-tour-id="kader-akun-ortu"
@@ -60,7 +82,7 @@ export default function PosyanduHeader({
             </Button>
             <Button
               variant="default"
-              size="md"
+              size={ButtonSize}
               leadingIcon={<BarChart3 size={18} strokeWidth={2} />}
               onClick={onLaporan}
               data-tour-id="kader-laporan"
@@ -69,7 +91,7 @@ export default function PosyanduHeader({
             </Button>
             <Button
               variant="default"
-              size="md"
+              size={ButtonSize}
               leadingIcon={<Lock size={18} strokeWidth={2} />}
               onClick={onUbahSandi}
             >
@@ -77,7 +99,7 @@ export default function PosyanduHeader({
             </Button>
             <Button
               variant="ghost"
-              size="md"
+              size={ButtonSize}
               leadingIcon={<LogOut size={18} strokeWidth={2} />}
               onClick={onKeluar}
             >

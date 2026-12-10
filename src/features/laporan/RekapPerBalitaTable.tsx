@@ -47,15 +47,13 @@ const GROUPS: {
 
 export type RekapBalitaColumnKey = 'nama' | 'tanggalUkur' | GroupField;
 
-/** Tiap item = satu tabel; tabel berikutnya disusun di bawahnya. */
 export type RekapBalitaGroupChunks = (RekapBalitaColumnKey | RekapBalitaColumnKey[])[];
 
-/** Susunan kolom untuk PDF supaya muat di lebar A4. Nama diulang agar tiap tabel tetap terbaca. */
-// export const PRINT_BALITA_GROUP_CHUNKS: RekapBalitaGroupChunks = [
-//   ['nama', 'tanggalUkur', 'bbu'],
-//   ['tbu', 'lku'],
-//   ['gizi'],
-// ];
+export const PRINT_BALITA_GROUP_CHUNKS: RekapBalitaGroupChunks = [
+  ['nama', 'tanggalUkur', 'bbu'],
+  ['nama', 'tbu', 'lku'],
+  ['nama', 'gizi'],
+];
 
 const ALL_COLUMNS: RekapBalitaColumnKey[] = ['nama', 'tanggalUkur', 'bbu', 'tbu', 'lku', 'gizi'];
 
@@ -71,12 +69,12 @@ const INDICATOR_LABEL_MAP: Record<string, string> = {
   tinggi: 'Tinggi',
   mikrosefali: 'Mikrosefali',
   makrosefali: 'Makrosefali',
-  gizi_buruk: 'buruk',
-  gizi_kurang: 'kurang',
-  gizi_baik: 'baik',
-  beresiko_gizi_lebih: 'beresiko lebih',
-  gizi_lebih: 'lebih',
-  obesitas: 'obesitas'
+  gizi_buruk: 'Buruk',
+  gizi_kurang: 'Kurang',
+  gizi_baik: 'Baik',
+  berisiko_gizi_lebih: 'Beresiko Lebih',
+  gizi_lebih: 'Lebih',
+  obesitas: 'Obesitas'
 };
 
 const getStatusLabel = (_field: GroupField, status: string) =>
@@ -104,7 +102,6 @@ export default function RekapPerBalitaTable({
 }) {
   const rows = data ?? [];
   const { pageRows, paginationProps } = useTablePagination(rows);
-
   const nowrap = printMode ? '' : 'whitespace-nowrap';
   const cellCls =
     `px-[10px] py-[10px] text-center ${nowrap} align-middle`;

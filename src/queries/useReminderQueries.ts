@@ -32,6 +32,15 @@ export function useCreateReminder() {
   });
 }
 
+export function useUpdateReminder() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, payload }: { id: number; payload: Partial<CreateReminderPayload> }) =>
+      reminderApi.update(id, payload),
+    onSuccess: () => qc.invalidateQueries({ queryKey: qk.reminder.all }),
+  });
+}
+
 export function useDeleteReminder() {
   const qc = useQueryClient();
   const { role } = useSession();

@@ -275,23 +275,21 @@ export default function SignUp() {
                   />
                 </Form.Item>
 
-                {role === 3 && (
-                  <Form.Item
-                    label={
-                      <span className="text-body-sm font-semibold text-deep-slate">
-                        Alamat
-                      </span>
-                    }
-                    name="alamat"
-                    rules={[{ required: true, message: "Alamat masih kosong" }]}
-                  >
-                    <Input.TextArea
-                      rows={3}
-                      className="text-base"
-                      placeholder="Alamat tempat tinggal"
-                    />
-                  </Form.Item>
-                )}
+                <Form.Item
+                  label={
+                    <span className="text-body-sm font-semibold text-deep-slate">
+                      Alamat
+                    </span>
+                  }
+                  name="alamat"
+                  rules={[{ required: false }]}
+                >
+                  <Input.TextArea
+                    rows={3}
+                    className="text-base"
+                    placeholder="Alamat tempat tinggal"
+                  />
+                </Form.Item>
 
                 <Form.Item
                   label={
@@ -367,13 +365,13 @@ export default function SignUp() {
                     name="desa"
                     label={
                       <span className="text-body-sm font-semibold text-deep-slate">
-                        kelurahan
+                        Kelurahan
                       </span>
                     }
                     rules={[{ required: true, message: "Pilih kelurahan" }]}
                   >
                     <Select
-                      placeholder="Pilih kelurahan"
+                      placeholder="Pilih Kelurahan"
                       allowClear
                       disabled={desaLoading}
                       className="h-[52px]"

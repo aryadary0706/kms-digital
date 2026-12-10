@@ -140,7 +140,7 @@ export default function Post() {
                         ? "Orang Tua"
                         : "Tenaga Kesehatan"}
                     </span>
-                    {item.nama_posyandu ? ` Â· ${item.nama_posyandu}` : ""} Â·{" "}
+                    {item.nama_posyandu ? ` - ${item.nama_posyandu}` : ""} - {" "}
                     {item.content}
                   </p>
                 </div>
