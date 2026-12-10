@@ -6,10 +6,28 @@ import {
   normalizeTBU,
   normalizeLKU,
   overallStatusFromStrings,
+  tahapFromBobot,
+  TAHAP,
   BBU,
   TBU,
   LKU,
 } from '../pengukuran/statusOverall';
+
+const TAHAP_PERLU_PERHATIAN = [TAHAP.DARURAT, TAHAP.INTERVENSI, TAHAP.WASPADA];
+
+// Status prioritas anak (bobot terkecil dari BB/U, TB/U, LK/U, BB/TB).
+// status terakhir dari backend; bila backend belum mengirim status
+// apa pun, hitung dari z-score pengukuran terakhir.
+function statusPrioritasAnak(anak, latestPengukuran) {
+  const dariApi = overallStatusFromStrings({
+    bbuStr: anak.status_berat_terakhir,
+    tbuStr: anak.status_tinggi_terakhir,
+    lkuStr: anak.status_lingkaran_kepala_terakhir,
+    giziStr: anak.status_gizi_terakhir,
+  });
+  if (dariApi.bobot != null || !latestPengukuran) return dariApi;
+  return computePengukuranStatus(latestPengukuran);
+}
 
 
 function matchesBulan(date, bulan) {
@@ -66,9 +84,16 @@ export function aggregateKaderLaporan({ anakList, pengukuranByAnak, bulan }) {
       const latestEver = pengukuran.reduce((a, b) =>
         (a.date ?? '').localeCompare(b.date ?? '') > 0 ? a : b
       );
-      const statusEver = Object.keys(anak.gizi ?? {}).find((k) => (anak.gizi as any)[k] > 0) || STATUS.UNKNOWN;
-      if (statusEver !== STATUS.NORMAL && statusEver !== STATUS.UNKNOWN) {
-        perluPerhatian.push({ id: anak.id, nama: anak.nama, status: statusEver });
+      const prioritas = statusPrioritasAnak(anak, latestEver);
+      const tahap = tahapFromBobot(prioritas.bobot);
+      if (TAHAP_PERLU_PERHATIAN.includes(tahap)) {
+        perluPerhatian.push({
+          id: anak.id,
+          nama: anak.nama,
+          type: prioritas.type,
+          status: prioritas.status,
+          tahap,
+        });
       }
     }
   });

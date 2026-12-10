@@ -9,7 +9,7 @@ import Card from '../../components/ui/Card';
 import StatCard from '../../components/ui/StatCard';
 import ProgressBar from '../../components/ui/ProgressBar';
 import { aggregateKaderLaporan } from '../laporan/aggregateKader';
-import { BBTB_LABEL } from '../pengukuran/statusGizi';
+import { indicatorLabel, TAHAP_LABEL } from '../pengukuran/statusOverall';
 import RekapPerBalitaTable, { PRINT_BALITA_GROUP_CHUNKS, type BalitaRow } from '../laporan/RekapPerBalitaTable';
 
 type KaderLaporan = ReturnType<typeof aggregateKaderLaporan>;
@@ -22,9 +22,7 @@ export function LaporanKaderContent({
 }: {
   laporan: KaderLaporan;
   perBalita: BalitaRow[];
-  /** Tombol unduh di judul card rekap; tidak ditampilkan di versi cetak. */
   rekapActions?: ReactNode;
-  /** Mode cetak PDF: tabel rekap tampil penuh dan blok-blok tidak terbelah antar halaman. */
   printMode?: boolean;
 }) {
   const avoidBreak = printMode ? 'break-inside-avoid' : '';
@@ -121,7 +119,8 @@ export function LaporanKaderContent({
                 >
                   <span>
                     <span className="font-semibold">{item.nama}</span> -{' '}
-                    {BBTB_LABEL[item.status] ?? item.status}
+                    {indicatorLabel(item.type, item.status)} |{' '}
+                    {TAHAP_LABEL[item.tahap] ?? item.tahap}
                   </span>
                 </li>
               ))}

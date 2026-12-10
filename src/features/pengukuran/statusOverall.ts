@@ -99,6 +99,13 @@ export const TAHAP = {
   NORMAL: 'normal',          // tahap 4: bobot 13
 };
 
+export const TAHAP_LABEL: Record<string, string> = {
+  [TAHAP.DARURAT]: 'Darurat',
+  [TAHAP.INTERVENSI]: 'Perlu Intervensi',
+  [TAHAP.WASPADA]: 'Waspada',
+  [TAHAP.NORMAL]: 'Normal',
+};
+
 export function tahapFromBobot(bobot: number | null | undefined): string | null {
   if (bobot == null) return null;
   if (bobot <= 4) return TAHAP.DARURAT;

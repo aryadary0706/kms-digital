@@ -111,7 +111,7 @@ describe('aggregateKaderLaporan', () => {
     });
     expect(r.distribusi.stunting).toBe(1);
     expect(r.perluPerhatian).toHaveLength(1);
-    expect(r.perluPerhatian[0].status).toBe('stunting');
+    expect(r.perluPerhatian[0]).toMatchObject({ type: 'tbu', status: 'sangat_pendek', tahap: 'intervensi' });
   });
 
   test('multiple pengukuran di bulan sama pakai yang terbaru', () => {
@@ -145,7 +145,7 @@ describe('aggregateKaderLaporan', () => {
     expect(r.distribusi.normal).toBe(1);
     expect(r.distribusi.stunting).toBe(1);
     expect(r.perluPerhatian).toHaveLength(1);
-    expect(r.perluPerhatian[0].status).toBe('stunting');
+    expect(r.perluPerhatian[0]).toMatchObject({ type: 'tbu', status: 'sangat_pendek', tahap: 'intervensi' });
     expect(r.belumDiukurList[0].id).toBe(3);
   });
 
@@ -182,18 +182,64 @@ describe('aggregateKaderLaporan', () => {
     expect(r.belumDiukur).toBe(1);
     // tapi status historis stunting tetap muncul di perluPerhatian
     expect(r.perluPerhatian).toHaveLength(1);
-    expect(r.perluPerhatian[0].status).toBe('stunting');
+    expect(r.perluPerhatian[0]).toMatchObject({ type: 'tbu', status: 'sangat_pendek', tahap: 'intervensi' });
   });
 
   test('perluPerhatian pakai pengukuran terbaru lintas-bulan (membaik -> tidak muncul)', () => {
     const r = aggregateKaderLaporan({
-      anakList: [{ ...anakC, gizi: { normal: 1 } }],
+      // tanpa status dari backend -> fallback ke z-score pengukuran terakhir
+      anakList: [{
+        ...anakC,
+        status_berat_terakhir: null,
+        status_tinggi_terakhir: null,
+        status_lingkaran_kepala_terakhir: null,
+        status_gizi_terakhir: null,
+        gizi: { normal: 1 },
+      }],
       pengukuranByAnak: {
         3: [
           { date: '2026-03-01', z_score_tinggi: -3.5 },
           { date: '2026-05-20', z_score_tinggi: 0, z_score_berat: 0, z_score_lingkar_kepala: 0, z_score_gizi: 0 },
         ],
       },
+      bulan: '2026-05',
+    });
+    expect(r.perluPerhatian).toEqual([]);
+  });
+
+  test('tahap darurat, intervensi, dan waspada masuk perluPerhatian; normal tidak', () => {
+    const base = {
+      status_berat_terakhir: 'Normal',
+      status_tinggi_terakhir: 'Normal',
+      status_lingkaran_kepala_terakhir: 'Normal',
+      status_gizi_terakhir: 'Gizi Baik',
+    };
+    const r = aggregateKaderLaporan({
+      anakList: [
+        { id: 1, nama: 'Darurat', ...base, status_gizi_terakhir: 'Gizi Buruk' },
+        { id: 2, nama: 'Intervensi', ...base, status_tinggi_terakhir: 'Pendek' },
+        { id: 3, nama: 'Waspada', ...base, status_berat_terakhir: 'Kurus' },
+        { id: 4, nama: 'Normal', ...base },
+      ],
+      pengukuranByAnak: {
+        1: [{ date: '2026-05-01' }],
+        2: [{ date: '2026-05-01' }],
+        3: [{ date: '2026-05-01' }],
+        4: [{ date: '2026-05-01' }],
+      },
+      bulan: '2026-05',
+    });
+    expect(r.perluPerhatian.map((x) => [x.nama, x.tahap, x.type, x.status])).toEqual([
+      ['Darurat', 'darurat', 'gizi', 'gizi_buruk'],
+      ['Intervensi', 'intervensi', 'tbu', 'pendek'],
+      ['Waspada', 'waspada', 'bbu', 'kurus'],
+    ]);
+  });
+
+  test('anak tanpa pengukuran sama sekali tidak masuk perluPerhatian', () => {
+    const r = aggregateKaderLaporan({
+      anakList: [anakB],
+      pengukuranByAnak: { 2: [] },
       bulan: '2026-05',
     });
     expect(r.perluPerhatian).toEqual([]);
