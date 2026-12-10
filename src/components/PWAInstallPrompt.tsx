@@ -22,24 +22,27 @@ export default function PWAInstallPrompt() {
       if (daysSince < 7) return;
     }
 
-    const handler = (e: Event) => {
-      e.preventDefault();
-      setDeferredPrompt(e as BeforeInstallPromptEvent);
+    // Event ditangkap global di main.tsx.
+    const handler = () => {
+      const e = (window as any).__pwaInstallPrompt as BeforeInstallPromptEvent | null;
+      if (!e) return;
+      setDeferredPrompt(e);
       setVisible(true);
     };
 
-    window.addEventListener('beforeinstallprompt', handler);
-    return () => window.removeEventListener('beforeinstallprompt', handler);
+    handler();
+    window.addEventListener('pwa-install-available', handler);
+    return () => window.removeEventListener('pwa-install-available', handler);
   }, []);
 
   const handleInstall = async () => {
     if (!deferredPrompt) return;
     await deferredPrompt.prompt();
-    const { outcome } = await deferredPrompt.userChoice;
-    if (outcome === 'accepted') {
-      setVisible(false);
-      setDeferredPrompt(null);
-    }
+    await deferredPrompt.userChoice;
+    // prompt() hanya bisa dipanggil sekali per event.
+    (window as any).__pwaInstallPrompt = null;
+    setVisible(false);
+    setDeferredPrompt(null);
   };
 
   const handleDismiss = () => {

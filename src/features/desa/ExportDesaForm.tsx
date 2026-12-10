@@ -89,7 +89,7 @@ export default function ExportDesaForm({ posyanduList = EMPTY_POSYANDU_LIST, pri
                 Ekspor tabel data pengukuran
               </p>
               <p className="text-caption text-graphite mt-1">
-                Pilih bulan dan posyandu untuk mengunduh detail pengukuran balita.
+                Pilih bulan dan posyandu untuk mengunduh detail pengukuran setiap balita.
               </p>
             </div>
             <Form form={form} name="export_csv" layout="vertical">
@@ -153,10 +153,10 @@ export default function ExportDesaForm({ posyanduList = EMPTY_POSYANDU_LIST, pri
           <div className="space-y-[13px] md:border-l md:border-light-ash md:pl-[25px]">
             <div>
               <p className="text-body-sm font-semibold text-deep-slate">
-                Cetak laporan PDF
+                Cetak Rekap Akumulasi Status Gizi Balita
               </p>
               <p className="text-caption text-graphite mt-1">
-                Unduh rekap statistik gizi kelurahan dalam format PDF siap cetak.
+                Unduh rekap akumulasi status gizi balita dari setiap posyandu dalam format PDF siap cetak.
               </p>
             </div>
             <Button

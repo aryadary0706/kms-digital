@@ -2,6 +2,7 @@ import { api } from './client';
 
 export const artikelApi = {
   list: () => api.get('/api/artikel'),
+  search: (params) => api.get('/api/cari-artikel', { params }),
   detail: (id) => api.get(`/api/artikel/${id}`),
   remove: (id) => api.delete(`/api/artikel/${id}`),
   create: (formData) =>

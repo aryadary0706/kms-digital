@@ -18,7 +18,6 @@ import Button from "../../components/ui/Button";
 import { useToast } from "../../components/ui/Toast";
 import { readSession } from "../../features/auth/session-storage";
 import { ROLE_HOME } from "../../features/auth/roleHome";
-import { desaApi } from "../../api/desa.api";
 import { posyanduApi } from "../../api/posyandu.api";
 import { kaderApi } from "../../api/kader.api";
 import { ortuApi } from "../../api/ortu.api";
@@ -73,14 +72,6 @@ export default function SignUp() {
     retry: false,
   });
 
-  const { data: dataDesa, isLoading: desaLoading } = useQuery({
-    queryKey: qk.desa.list,
-    queryFn: async () => {
-      const res = await desaApi.list();
-      return res.data ?? [];
-    },
-  });
-
   const { data: dataPosyandu, isLoading: posyanduLoading } = useQuery({
     queryKey: qk.posyandu.list,
     queryFn: async () => {
@@ -97,7 +88,7 @@ export default function SignUp() {
         email: values.email || undefined,
         password: values.password,
         password_confirmation: values.confirm,
-        id_desa: values.desa,
+        id_desa: 1,
         id_posyandu: values.posyandu,
       }),
     onSuccess: () => {
@@ -115,7 +106,7 @@ export default function SignUp() {
         email: values.email || undefined,
         password: values.password,
         password_confirmation: values.confirm,
-        id_desa: values.desa,
+        id_desa: 1,
         id_posyandu: values.posyandu,
         alamat: values.alamat,
       }),
@@ -138,7 +129,7 @@ export default function SignUp() {
     <>
       {toast.contextHolder}
 
-      {(authLoading || desaLoading || posyanduLoading) && (
+      {(authLoading || posyanduLoading) && (
         <div className="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-50 bg-white/95 px-[25px] py-[21px] rounded-default border border-light-ash shadow-card">
           <div className="flex items-center gap-[13px]">
             <Spin size="medium" />
@@ -361,32 +352,6 @@ export default function SignUp() {
                 </Form.Item>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-[13px]">
-                  <Form.Item
-                    name="desa"
-                    label={
-                      <span className="text-body-sm font-semibold text-deep-slate">
-                        Kelurahan
-                      </span>
-                    }
-                    rules={[{ required: true, message: "Pilih kelurahan" }]}
-                  >
-                    <Select
-                      placeholder="Pilih Kelurahan"
-                      allowClear
-                      disabled={desaLoading}
-                      className="h-[52px]"
-                      suffixIcon={
-                        <MapPin size={16} strokeWidth={1.75} className="text-graphite" />
-                      }
-                    >
-                      {dataDesa?.map((value) => (
-                        <Select.Option key={value.id} value={value.id}>
-                          {value.name}
-                        </Select.Option>
-                      ))}
-                    </Select>
-                  </Form.Item>
-
                   <Form.Item
                     name="posyandu"
                     label={

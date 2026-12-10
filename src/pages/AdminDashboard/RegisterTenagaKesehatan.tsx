@@ -1,4 +1,4 @@
-import { Form, Input, Select, Modal } from "antd";
+import { Form, Input, Modal } from "antd";
 import DataTable from "../../components/ui/DataTable";
 import Button from "../../components/ui/Button";
 import PageHeader from "../../components/ui/PageHeader";
@@ -9,7 +9,6 @@ import { Plus, Pencil, Trash2 } from "lucide-react";
 import { useToast } from "../../components/ui/Toast";
 import { useSession } from "../../features/auth/useSession";
 import { isThisMonth } from "../../utils/isThisMonth";
-import { desaApi } from "../../api/desa.api";
 import { nakesApi } from "../../api/nakes.api";
 import { qk } from "../../queries/keys";
 
@@ -24,15 +23,6 @@ export default function RegisterTenagaKesehatan() {
   const queryClient = useQueryClient();
 
   const { isAuthenticated } = useSession();
-
-  const { data: dataDesa, isLoading: desaLoading } = useQuery({
-    queryKey: qk.desa.list,
-    queryFn: async () => {
-      const res = await desaApi.list();
-      return res.data ?? [];
-    },
-    enabled: isAuthenticated,
-  });
 
   const { data: tenagaKesehatanData, isLoading: tenagaKesehatanLoading } =
     useQuery({
@@ -52,7 +42,7 @@ export default function RegisterTenagaKesehatan() {
         email: values.email || undefined,
         password: values.password,
         password_confirmation: values.confirm,
-        id_desa: values.desa,
+        id_desa: 1,
         status: true,
       }),
     onSuccess: () => {
@@ -72,7 +62,7 @@ export default function RegisterTenagaKesehatan() {
         email: values.email || undefined,
         password: values.password || undefined,
         password_confirmation: values.password ? values.confirm : undefined,
-        id_desa: values.desa,
+        id_desa: 1,
         status: true,
       }),
     onMutate: async ({ id, values }) => {
@@ -87,9 +77,6 @@ export default function RegisterTenagaKesehatan() {
                     nama: values.nama,
                     username: values.username,
                     email: values.email || undefined,
-                    desa: values.desa
-                      ? dataDesa?.find((d) => d.id === values.desa) ?? item.desa
-                      : item.desa,
                   }
                 : item
             )
@@ -171,7 +158,6 @@ export default function RegisterTenagaKesehatan() {
       nama: record.nama,
       username: record.username,
       email: record.email,
-      desa: record.desa?.id ?? record.id_desa,
     });
     setIsModalVisible(true);
   };
@@ -378,26 +364,6 @@ export default function RegisterTenagaKesehatan() {
             ]}
           >
             <Input.Password placeholder="Ulangi kata sandi" className="h-[52px] text-base" />
-          </Form.Item>
-          <Form.Item
-            name="desa"
-            label={<span className="text-body-sm font-medium text-deep-slate">Kelurahan</span>}
-            rules={[{ required: true, message: "kelurahan masih kosong" }]}
-          >
-            <Select
-              listHeight={200}
-              optionFilterProp="children"
-              showSearch
-              placeholder="Pilih Kelurahan"
-              disabled={desaLoading}
-              className="h-[52px]"
-            >
-              {dataDesa?.map((value) => (
-                <Select.Option key={value.id} value={value.id}>
-                  {value.name}
-                </Select.Option>
-              ))}
-            </Select>
           </Form.Item>
           <div className="flex gap-[13px] justify-end pt-[13px]">
             <Button

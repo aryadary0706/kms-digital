@@ -1,4 +1,4 @@
-import { Form, Input, Select, Modal } from "antd";
+import { Form, Input, Modal } from "antd";
 import DataTable from "../../components/ui/DataTable";
 import Button from "../../components/ui/Button";
 import PageHeader from "../../components/ui/PageHeader";
@@ -25,7 +25,7 @@ export default function RegisterPetugasKelurahan() {
 
   const { isAuthenticated } = useSession();
 
-  const { data: dataDesa, isLoading: desaLoading } = useQuery({
+  const { data: dataDesa } = useQuery({
     queryKey: qk.desa.list,
     queryFn: async () => {
       const res = await desaApi.list();
@@ -53,7 +53,7 @@ export default function RegisterPetugasKelurahan() {
         password_confirmation: values.password_confirmation,
         jabatan: values.jabatan,
         alamat: values.alamat,
-        id_desa: values.id_desa,
+        id_desa: 1,
         status: true,
       }),
     onSuccess: () => {
@@ -78,7 +78,7 @@ export default function RegisterPetugasKelurahan() {
           : undefined,
         jabatan: values.jabatan,
         alamat: values.alamat,
-        id_desa: values.id_desa,
+        id_desa: 1,
         status: true,
       }),
     onMutate: async ({ id, values }) => {
@@ -95,10 +95,6 @@ export default function RegisterPetugasKelurahan() {
                     email: values.email || undefined,
                     jabatan: values.jabatan,
                     alamat: values.alamat,
-                    id_desa: values.id_desa,
-                    desa: values.id_desa
-                      ? dataDesa?.find((d) => d.id === values.id_desa) ?? item.desa
-                      : item.desa,
                   }
                 : item
             )
@@ -182,7 +178,6 @@ export default function RegisterPetugasKelurahan() {
       email: record.email,
       jabatan: record.jabatan,
       alamat: record.alamat,
-      id_desa: record.desa?.id ?? record.id_desa,
     });
     setIsModalVisible(true);
   };
@@ -401,26 +396,6 @@ export default function RegisterPetugasKelurahan() {
             rules={[{ required: true, message: "Alamat masih kosong" }]}
           >
             <Input.TextArea rows={3} placeholder="Alamat tempat tinggal" className="text-base" />
-          </Form.Item>
-          <Form.Item
-            name="id_desa"
-            label={<span className="text-body-sm font-medium text-deep-slate">Kelurahan</span>}
-            rules={[{ required: true, message: "Kelurahan masih kosong" }]}
-          >
-            <Select
-              listHeight={200}
-              optionFilterProp="children"
-              showSearch
-              placeholder="Pilih Kelurahan"
-              disabled={desaLoading}
-              className="h-[52px]"
-            >
-              {dataDesa?.map((value) => (
-                <Select.Option key={value.id} value={value.id}>
-                  {value.name}
-                </Select.Option>
-              ))}
-            </Select>
           </Form.Item>
           <div className="flex gap-[13px] justify-end pt-[13px]">
             <Button

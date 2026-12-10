@@ -6,11 +6,17 @@ export const approveApi = {
 
   listAnakBelumApprove: () => api.get('/api/posyandu/belum-approve'),
 
+  listDataAnakBelumApprove: () =>
+    api.get('/api/posyandu/data-anak/belum-approve'),
+
+  // perubahan
   approveOrangTua: (id) =>
-    api.put(`/api/auth/users/${id}`, { status: 1 }),
+    api.post(`/api/posyandu/orang-tua/${id}/approve`),
 
   approveAnak: (id) =>
     api.put(`/api/posyandu/belum-approve/${id}/approve`),
+
+  approveAllAnak: () => api.get('/api/approve-all-anak'),
 
   rejectOrangTua: (id) => api.delete(`/api/auth/users/${id}`),
 

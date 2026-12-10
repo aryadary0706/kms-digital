@@ -19,6 +19,17 @@ dayjs.extend(localizedFormat);
 dayjs.extend(customParseFormat);
 dayjs.extend(relativeTime);
 
+// Event install PWA hanya dikirim sekali per page load, jadi disimpan global
+// agar komponen yang mount belakangan (mis. Navbar per halaman) tetap bisa memakainya.
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  (window as any).__pwaInstallPrompt = e;
+  window.dispatchEvent(new Event('pwa-install-available'));
+});
+window.addEventListener('appinstalled', () => {
+  (window as any).__pwaInstallPrompt = null;
+});
+
 const rootElement = document.getElementById('root');
 if (!rootElement) throw new Error('Root element not found');
 

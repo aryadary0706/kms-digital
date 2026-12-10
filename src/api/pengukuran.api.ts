@@ -5,6 +5,8 @@ function scopeForRole(role) {
 }
 
 export const pengukuranApi = {
+  listAll: () => api.get('/api/posyandu/statistik-anak'),
+
   list: (anakId, role) =>
     api.get(`/api/${scopeForRole(role)}/statistik-anak/${anakId}`),
 

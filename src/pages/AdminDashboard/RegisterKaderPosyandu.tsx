@@ -9,7 +9,6 @@ import { Plus, Pencil, Trash2 } from "lucide-react";
 import { useToast } from "../../components/ui/Toast";
 import { useSession } from "../../features/auth/useSession";
 import { isThisMonth } from "../../utils/isThisMonth";
-import { desaApi } from "../../api/desa.api";
 import { posyanduApi } from "../../api/posyandu.api";
 import { kaderApi } from "../../api/kader.api";
 import { qk } from "../../queries/keys";
@@ -32,15 +31,6 @@ export default function RegisterKaderPosyandu() {
   const queryClient = useQueryClient();
 
   const { isAuthenticated } = useSession();
-
-  const { data: dataDesa, isLoading: desaLoading } = useQuery({
-    queryKey: qk.desa.list,
-    queryFn: async () => {
-      const res = await desaApi.list();
-      return res.data ?? [];
-    },
-    enabled: isAuthenticated,
-  });
 
   const { data: dataSource, isLoading: posyanduLoading } = useQuery({
     queryKey: qk.posyandu.list,
@@ -69,7 +59,7 @@ export default function RegisterKaderPosyandu() {
         password: values.password,
         password_confirmation: values.confirm,
         alamat: values.alamat,
-        id_desa: values.desa,
+        id_desa: 1,
         id_posyandu: values.posyandu,
         status: values.status || false,
       }),
@@ -90,7 +80,7 @@ export default function RegisterKaderPosyandu() {
         email: values.email || undefined,
         password: values.password || undefined,
         alamat: values.alamat,
-        id_desa: values.desa,
+        id_desa: 1,
         id_posyandu: values.posyandu,
         status: values.status,
       }),
@@ -108,9 +98,6 @@ export default function RegisterKaderPosyandu() {
                     email: values.email || undefined,
                     alamat: values.alamat,
                     status: values.status,
-                    desa: values.desa
-                      ? dataDesa?.find((d) => d.id === values.desa) ?? item.desa
-                      : item.desa,
                     posyandu: values.posyandu
                       ? dataSource?.find((p) => p.id === values.posyandu) ??
                         item.posyandu
@@ -199,7 +186,6 @@ export default function RegisterKaderPosyandu() {
       username: record.username,
       email: record.email,
       alamat: record.alamat,
-      desa: record.desa?.id,
       posyandu: record.posyandu?.id,
       status: normalizeStatus(record.status),
     });
@@ -230,12 +216,6 @@ export default function RegisterKaderPosyandu() {
     { accessorKey: "nama", header: "Nama", enableSorting: true },
     { accessorKey: "username", header: "Username", enableSorting: true },
     { accessorKey: "email", header: "Email", enableSorting: true },
-    {
-      id: "desa",
-      header: "Kelurahan",
-      accessorFn: (row) => row.desa?.name ?? "N/A",
-      enableSorting: true,
-    },
     {
       id: "posyandu",
       header: "Posyandu",
@@ -365,7 +345,7 @@ export default function RegisterKaderPosyandu() {
                 <Select.Option value="true">Disetujui</Select.Option>
                 <Select.Option value="false">Menunggu</Select.Option>
               </Select>
-              <Button variant="ghost" size="sm" onClick={resetFilters} disabled={isBusy}>
+              <Button variant="default" size="sm" onClick={resetFilters} disabled={isBusy}>
                 Reset
               </Button>
             </div>
@@ -476,27 +456,6 @@ export default function RegisterKaderPosyandu() {
             rules={[{ required: true, message: "Alamat masih kosong" }]}
           >
             <Input.TextArea placeholder="Alamat lengkap" rows={3} className="text-base" />
-          </Form.Item>
-
-          <Form.Item
-            name="desa"
-            label={<span className="text-body-sm font-medium text-deep-slate">Kelurahan</span>}
-            rules={[{ required: true, message: "Kelurahan masih kosong" }]}
-          >
-            <Select
-              listHeight={200}
-              optionFilterProp="children"
-              showSearch
-              placeholder="Pilih Kelurahan"
-              disabled={desaLoading}
-              className="h-[52px]"
-            >
-              {dataDesa?.map((value) => (
-                <Select.Option key={value.id} value={value.id}>
-                  {value.name}
-                </Select.Option>
-              ))}
-            </Select>
           </Form.Item>
 
           <Form.Item

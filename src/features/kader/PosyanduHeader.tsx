@@ -98,7 +98,7 @@ export default function PosyanduHeader({
               Ubah Sandi
             </Button>
             <Button
-              variant="ghost"
+              variant="danger"
               size={ButtonSize}
               leadingIcon={<LogOut size={18} strokeWidth={2} />}
               onClick={onKeluar}

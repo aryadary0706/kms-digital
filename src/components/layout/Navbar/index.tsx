@@ -46,7 +46,7 @@ function BrandMark({ desaName }) {
         alt="Logo Kota Cimahi"
         className="h-10 w-10 shrink-0 object-contain"
       />
-      <span className="flex flex-col leading-[1.1]">
+      <span className="hidden flex-col leading-[1.1] sm:flex">
         <span className="text-body-sm font-bold tracking-tight text-deep-slate">
           KMS Digital
         </span>
@@ -105,17 +105,17 @@ export default function NavbarComp({ isLogin }: { isLogin?: boolean }) {
   }, []);
 
   // Simpan event install PWA dari browser agar bisa dipicu lewat tombol "Unduh".
-  const [installPrompt, setInstallPrompt] = useState<any>(null);
+  // Event ditangkap global di main.tsx karena hanya dikirim sekali per page load.
+  const [installPrompt, setInstallPrompt] = useState<any>(
+    () => (window as any).__pwaInstallPrompt ?? null
+  );
   useEffect(() => {
-    const onBeforeInstall = (e) => {
-      e.preventDefault();
-      setInstallPrompt(e);
-    };
+    const onAvailable = () => setInstallPrompt((window as any).__pwaInstallPrompt ?? null);
     const onInstalled = () => setInstallPrompt(null);
-    window.addEventListener("beforeinstallprompt", onBeforeInstall);
+    window.addEventListener("pwa-install-available", onAvailable);
     window.addEventListener("appinstalled", onInstalled);
     return () => {
-      window.removeEventListener("beforeinstallprompt", onBeforeInstall);
+      window.removeEventListener("pwa-install-available", onAvailable);
       window.removeEventListener("appinstalled", onInstalled);
     };
   }, []);
@@ -126,8 +126,13 @@ export default function NavbarComp({ isLogin }: { isLogin?: boolean }) {
       return;
     }
     installPrompt.prompt();
-    await installPrompt.userChoice;
+    const { outcome } = await installPrompt.userChoice;
+    // prompt() hanya bisa dipanggil sekali per event.
+    (window as any).__pwaInstallPrompt = null;
     setInstallPrompt(null);
+    if (outcome !== "accepted") {
+      toast.info("Pemasangan dibatalkan. Muat ulang halaman untuk mencoba lagi.");
+    }
   };
 
   const handleLogout = () => {
@@ -238,7 +243,7 @@ export default function NavbarComp({ isLogin }: { isLogin?: boolean }) {
                     <HelpCircle size={18} strokeWidth={1.75} />
                   </button>
                   <Button
-                    variant="default"
+                    variant="danger"
                     size="sm"
                     leadingIcon={<LogOut size={16} strokeWidth={1.75} />}
                     onClick={handleLogout}

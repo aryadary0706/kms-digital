@@ -12,6 +12,11 @@ export const anakApi = {
     api.post(`/api/${scopeForRole(role)}/data-anak`, payload),
   update: (id, role, payload) =>
     api.put(`/api/${scopeForRole(role)}/data-anak/${id}`, payload),
+  exportCsv: (params) =>
+    api.get('/api/posyandu/data-anak/export-data-anak-csv', {
+      params,
+      responseType: 'blob',
+    }),
   importExcel: (formData) =>
     api.post('/api/posyandu/data-anak-excel', formData, {
       headers: { 'Content-Type': 'multipart/form-data' },
