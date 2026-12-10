@@ -39,26 +39,18 @@ const GROUPS: {
   field: GroupField;
   statuses: string[];
 }[] = [
-  { label: 'Berat Badan', field: 'bbu', statuses: BBU_ORDER },
-  { label: 'Tinggi Badan', field: 'tbu', statuses: TBU_ORDER },
-  { label: 'Lingkar Kepala', field: 'lku', statuses: LKU_ORDER },
+    { label: 'Berat Badan', field: 'bbu', statuses: BBU_ORDER },
+    { label: 'Tinggi Badan', field: 'tbu', statuses: TBU_ORDER },
+    { label: 'Lingkar Kepala', field: 'lku', statuses: LKU_ORDER },
     { label: 'Status Gizi', field: 'gizi', statuses: BBTB_ORDER },
-];
+  ];
 
 export type RekapBalitaColumnKey = 'nama' | 'tanggalUkur' | GroupField;
 
 export type RekapBalitaGroupChunks = (RekapBalitaColumnKey | RekapBalitaColumnKey[])[];
 
-export const PRINT_BALITA_GROUP_CHUNKS: RekapBalitaGroupChunks = [
-  ['nama', 'tanggalUkur', 'bbu'],
-  ['nama', 'tbu', 'lku'],
-  ['nama', 'gizi'],
-];
-
 const ALL_COLUMNS: RekapBalitaColumnKey[] = ['nama', 'tanggalUkur', 'bbu', 'tbu', 'lku', 'gizi'];
 
-const HEADER_ROW_CLASS = 'sticky top-0 z-30';
-const SUBHEADER_ROW_CLASS = 'sticky top-[44px] z-20';
 const INDICATOR_LABEL_MAP: Record<string, string> = {
   sangat_kurus: 'Sangat Kurus',
   kurus: 'Kurus',
@@ -102,16 +94,33 @@ export default function RekapPerBalitaTable({
 }) {
   const rows = data ?? [];
   const { pageRows, paginationProps } = useTablePagination(rows);
-  const nowrap = printMode ? '' : 'whitespace-nowrap';
-  const cellCls =
-    `px-[10px] py-[10px] text-center ${nowrap} align-middle`;
-  const headCls =
-    `px-[10px] py-[10px] text-caption font-semibold text-white text-center align-middle ${nowrap}`;
-  const headerRowClass = printMode ? '' : HEADER_ROW_CLASS;
-  const subheaderRowClass = printMode ? '' : SUBHEADER_ROW_CLASS;
-  const wrapperCls = printMode
-    ? 'rounded-default border-2 border-light-ash'
-    : 'max-h-[70vh] overflow-auto rounded-default border-2 border-light-ash';
+  // tailwind untuk  dipakai di semua cell isi tabel kecuali kolom nama,
+  const cellCls = printMode
+    ? 'px-[4px] pb-[10px] text-[11px] leading-tight text-center tabular-nums align-middle'
+    : 'px-[10px] py-[10px] text-body-md text-center tabular-nums whitespace-nowrap align-middle';
+
+  // tailwind untuk cell header table
+  const headCls = printMode
+    ? 'px-[4px] pb-[10px] text-[10px] leading-tight font-semibold text-white text-center align-middle'
+    : 'px-[10px] py-[10px] text-caption font-semibold text-white text-center align-middle whitespace-nowrap';
+
+  // tailwind khusus untuk nama Anak
+  // lebar kolom nama
+  const nameWidthCls = printMode ? 'min-w-[110px]' : 'min-w-[200px]';
+
+  const nameCellCls = printMode
+    ? `px-[6px] pb-[10px] text-[11px] leading-tight text-left font-medium align-middle ${nameWidthCls}`
+    : `px-[13px] py-[10px] text-sm text-left font-medium align-middle ${nameWidthCls}`;
+
+  const checkSize = printMode ? 14 : 18;
+
+  const headerRowClass = printMode ? '' : 'sticky top-0 z-30';
+
+  const subheaderRowClass = printMode ? '' : 'sticky top-[44px] z-20';
+
+  // wrapper scroll area rekap gizi posyandu
+  const wrapperCls = printMode ? 'rounded-default border-2 border-light-ash' : 'max-h-[70vh] overflow-auto rounded-default border-2 border-light-ash';
+
   const totalByGroup = GROUPS.reduce((acc, group) => {
     acc[group.field] = group.statuses.reduce((statusAcc, status) => {
       statusAcc[status] = rows.filter((row) => row[group.field] === status).length;
@@ -136,132 +145,133 @@ export default function RekapPerBalitaTable({
     const showTanggal = columns.includes('tanggalUkur');
     const groups = GROUPS.filter((g) => columns.includes(g.field));
     const hasLeadingCols = showNama || showTanggal;
+
     // Kolom paling kiri tabel tidak butuh border kiri; awal grup berikutnya diberi pemisah tebal.
     const groupBorder = (variant: 'header' | 'cell', gIdx: number, sIdx: number) => {
       if (gIdx === 0 && sIdx === 0 && !hasLeadingCols) return 'border-l-0';
-      return indicatorGroupBorderClass(variant, gIdx > 0 && sIdx === 0);
+      return indicatorGroupBorderClass(variant, sIdx === 0);
     };
     const tanggalBorder = showNama ? 'border-l-2 border-light-ash' : 'border-l-0';
 
     return (
       <div key={chunkIdx} className={wrapperCls}>
-      <table className="w-full border-collapse text-charcoal">
-        <thead>
-          <tr>
-            {showNama && (
-              <th
-                rowSpan={2}
-                className={`${headCls} ${headerRowClass} bg-primary-600 border-l-0 text-left`}
-              >
-                Nama
-              </th>
-            )}
-            {showTanggal && (
-              <th
-                rowSpan={2}
-                className={`${headCls} ${headerRowClass} bg-primary-600 ${showNama ? indicatorGroupBorderClass('header', false) : 'border-l-0'}`}
-              >
-                Tanggal Ukur Terakhir
-              </th>
-            )}
-            {groups.map((g, gIdx) => (
-              <th
-                key={g.field}
-                colSpan={g.statuses.length}
-                className={`${headCls} ${headerRowClass} bg-primary-600 ${groupBorder('header', gIdx, 0)}`}
-              >
-                {g.label}
-              </th>
-            ))}
-          </tr>
-          <tr>
-            {groups.flatMap((g, gIdx) =>
-              g.statuses.map((s, sIdx) => {
-                const tone = INDICATOR_TONE[s] || 'unknown';
-                const borderClass = groupBorder('header', gIdx, sIdx);
-                return (
-                  <th
-                    key={`${g.field}-${s}`}
-                    className={`${headCls} ${subheaderRowClass} ${indicatorHeaderToneClass(tone)} ${borderClass}`}
-                  >
-                    {getStatusLabel(g.field, s)}
-                  </th>
-                );
-              })
-            )}
-          </tr>
-        </thead>
-        <tbody>
-          {visibleRows.map((r, idx) => (
-            <tr
-              key={r.id}
-              className={`border-b-2 border-light-ash ${idx % 2 === 1 ? 'bg-faint-fog' : 'bg-white'} ${printMode ? 'break-inside-avoid' : ''}`}
-            >
+        <table className="w-full border-collapse text-charcoal">
+          <thead>
+            <tr>
               {showNama && (
-                <td className="px-[13px] py-[10px] text-body-sm text-left font-medium align-middle">
-                  {r.nama}
+                <th
+                  rowSpan={2}
+                  className={`${headCls} ${headerRowClass} bg-primary-600 border-l-0 text-left`}
+                >
+                  Nama
+                </th>
+              )}
+              {showTanggal && (
+                <th
+                  rowSpan={2}
+                  className={`${headCls} ${headerRowClass} bg-primary-600 ${showNama ? indicatorGroupBorderClass('header', false) : 'border-l-0'}`}
+                >
+                  Tanggal Ukur Terakhir
+                </th>
+              )}
+              {groups.map((g, gIdx) => (
+                <th
+                  key={g.field}
+                  colSpan={g.statuses.length}
+                  className={`${headCls} ${headerRowClass} bg-primary-600 ${groupBorder('header', gIdx, 0)}`}
+                >
+                  {g.label}
+                </th>
+              ))}
+            </tr>
+            <tr>
+              {groups.flatMap((g, gIdx) =>
+                g.statuses.map((s, sIdx) => {
+                  const tone = INDICATOR_TONE[s] || 'unknown';
+                  const borderClass = groupBorder('header', gIdx, sIdx);
+                  return (
+                    <th
+                      key={`${g.field}-${s}`}
+                      className={`${headCls} ${subheaderRowClass} ${indicatorHeaderToneClass(tone)} ${borderClass}`}
+                    >
+                      {getStatusLabel(g.field, s)}
+                    </th>
+                  );
+                })
+              )}
+            </tr>
+          </thead>
+          <tbody>
+            {visibleRows.map((r, idx) => (
+              <tr
+                key={r.id}
+                className={`border-b-2 border-light-ash ${idx % 2 === 1 ? 'bg-faint-fog' : 'bg-white'} ${printMode ? 'break-inside-avoid' : ''}`}
+              >
+                {showNama && (
+                  <td className={nameCellCls}>
+                    {r.nama}
+                  </td>
+                )}
+                {showTanggal && (
+                  <td className={`${cellCls} ${tanggalBorder}`}>
+                    {r.tanggalUkur ? dayjs(r.tanggalUkur).format('DD MMM YYYY') : '-'}
+                  </td>
+                )}
+                {groups.flatMap((g, gIdx) =>
+                  g.statuses.map((s, sIdx) => {
+                    const checked = r[g.field] === s;
+                    const tone = INDICATOR_TONE[s] || 'unknown';
+                    const textClass = indicatorCellToneClass(tone);
+                    const borderClass = groupBorder('cell', gIdx, sIdx);
+                    const cellClass = `${cellCls} ${borderClass} ${checked ? textClass : ''}`;
+                    return (
+                      <td key={`${g.field}-${s}`} className={cellClass}>
+                        {checked ? (
+                          <Check
+                            size={checkSize}
+                            strokeWidth={2.5}
+                            className="inline"
+                            aria-label={getStatusLabel(g.field, s)}
+                          />
+                        ) : (
+                          <span className="text-light-ash" aria-hidden>
+                            ·
+                          </span>
+                        )}
+                      </td>
+                    );
+                  })
+                )}
+              </tr>
+            ))}
+            <tr className={`border-t-2 border-primary-600/40 font-semibold bg-primary-50 ${printMode ? 'break-inside-avoid' : ''}`}>
+              {showNama && (
+                <td className={nameCellCls}>
+                  Total
                 </td>
               )}
               {showTanggal && (
-                <td className={`${cellCls} text-body-sm tabular-nums ${tanggalBorder}`}>
-                  {r.tanggalUkur ? dayjs(r.tanggalUkur).format('DD MMM YYYY') : '-'}
+                <td className={`${cellCls} ${tanggalBorder}`}>
+                  {rows.length}
                 </td>
               )}
               {groups.flatMap((g, gIdx) =>
                 g.statuses.map((s, sIdx) => {
-                const checked = r[g.field] === s;
-                const tone = INDICATOR_TONE[s] || 'unknown';
-                const textClass = indicatorCellToneClass(tone);
-                const borderClass = groupBorder('cell', gIdx, sIdx);
-                const cellClass = `${cellCls} ${borderClass} ${checked ? textClass : ''}`;
-                return (
-                  <td key={`${g.field}-${s}`} className={cellClass}>
-                    {checked ? (
-                      <Check
-                          size={18}
-                          strokeWidth={2.5}
-                          className="inline"
-                          aria-label={getStatusLabel(g.field, s)}
-                        />
-                      ) : (
-                        <span className="text-light-ash" aria-hidden>
-                          ·
-                        </span>
-                      )}
+                  const v = Number(totalByGroup[g.field]?.[s] || 0);
+                  const borderClass = groupBorder('cell', gIdx, sIdx);
+                  return (
+                    <td
+                      key={`total-${g.field}-${s}`}
+                      className={`${cellCls} ${borderClass}`}
+                    >
+                      {v}
                     </td>
                   );
                 })
               )}
             </tr>
-          ))}
-          <tr className={`border-t-2 border-primary-600/40 font-semibold bg-primary-50 ${printMode ? 'break-inside-avoid' : ''}`}>
-            {showNama && (
-              <td className="px-[13px] py-[10px] text-body-sm text-left align-middle">
-                Total
-              </td>
-            )}
-            {showTanggal && (
-              <td className={`px-[13px] py-[10px] text-body-sm text-center align-middle tabular-nums ${tanggalBorder}`}>
-                {rows.length}
-              </td>
-            )}
-              {groups.flatMap((g, gIdx) =>
-              g.statuses.map((s, sIdx) => {
-                const v = Number(totalByGroup[g.field]?.[s] || 0);
-                const borderClass = groupBorder('cell', gIdx, sIdx);
-                return (
-                  <td
-                    key={`total-${g.field}-${s}`}
-                    className={`px-[10px] py-[10px] text-center ${nowrap} align-middle tabular-nums ${borderClass}`}
-                  >
-                    {v}
-                  </td>
-                );
-              })
-            )}
-          </tr>
-        </tbody>
-      </table>
+          </tbody>
+        </table>
       </div>
     );
   };

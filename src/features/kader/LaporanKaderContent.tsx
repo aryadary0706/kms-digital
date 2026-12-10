@@ -10,7 +10,7 @@ import StatCard from '../../components/ui/StatCard';
 import ProgressBar from '../../components/ui/ProgressBar';
 import { aggregateKaderLaporan } from '../laporan/aggregateKader';
 import { indicatorLabel, TAHAP_LABEL } from '../pengukuran/statusOverall';
-import RekapPerBalitaTable, { PRINT_BALITA_GROUP_CHUNKS, type BalitaRow } from '../laporan/RekapPerBalitaTable';
+import RekapPerBalitaTable, { type BalitaRow } from '../laporan/RekapPerBalitaTable';
 
 type KaderLaporan = ReturnType<typeof aggregateKaderLaporan>;
 
@@ -70,11 +70,7 @@ export function LaporanKaderContent({
         className="mb-[17px]"
       >
         {printMode ? (
-          <RekapPerBalitaTable
-            data={perBalita}
-            groupChunks={PRINT_BALITA_GROUP_CHUNKS}
-            printMode
-          />
+          <RekapPerBalitaTable data={perBalita} printMode />
         ) : (
           <RekapPerBalitaTable data={perBalita} />
         )}

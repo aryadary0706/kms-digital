@@ -152,8 +152,8 @@ export default function LaporanBulananKader() {
             />
 
             {/* Versi cetak PDF seluruh laporan: disembunyikan di luar layar. Ref dipasang di elemen dalam,
-                karena html2pdf hanya meng-clone elemen itu (tanpa posisi off-screen pembungkusnya). */}
-            <div aria-hidden="true" className="fixed top-0 left-[-10000px] w-[760px] pointer-events-none">
+                akibat html2pdf hanya meng-clone elemen itu (tanpa posisi off-screen pembungkusnya). */}
+            <div aria-hidden="true" className="fixed top-0 left-[-10000px] w-[1030px] pointer-events-none">
               <div ref={printRef} className="bg-faint-fog">
                 <div className="mb-[17px]">
                   <h1 className="text-heading font-bold text-deep-slate">

@@ -95,9 +95,6 @@ const GROUPS: {
   { label: 'Status Gizi', field: 'gizi', distribusi: 'distribusiGizi', order: BBTB_ORDER, toneMap: GIZI_TONE_MAP },
 ];
 
-const HEADER_ROW_CLASS = 'sticky top-0 z-30';
-const SUBHEADER_ROW_CLASS = 'sticky top-[44px] z-20';
-
 export function RekapTabel({
   perPosyandu,
   distribusiBB,
@@ -135,27 +132,33 @@ export function RekapTabel({
   }
 
   const rows = printMode ? perPosyandu : pageRows;
-  const headerRowClass = printMode ? '' : HEADER_ROW_CLASS;
-  const subheaderRowClass = printMode ? '' : SUBHEADER_ROW_CLASS;
+  const headerRowClass = printMode ? '' : 'sticky top-0 z-30';
+  const subheaderRowClass = printMode ? '' : 'sticky top-[44px] z-20';
   const wrapperCls = printMode
     ? 'rounded-default border-2 border-light-ash'
     : 'max-h-[70vh] overflow-auto rounded-default border-2 border-light-ash';
 
-  // Di PDF semua kolom harus muat selebar A4 landscape (~1030px), jadi sel dibuat ringkas
-  // dan teks header/nama posyandu boleh turun baris.
+  // Di PDF semua kolom harus muat selebar A4 landscape (+-1030px).
+
+  // // tailwind untuk  dipakai di semua cell isi tabel kecuali kolom nama,
   const cellCls = printMode
-    ? 'px-[4px] py-[6px] text-[11px] leading-tight text-center tabular-nums align-middle'
+    ? 'px-[4px] pb-[10px] text-[9px] leading-tight text-center tabular-nums align-middle'
     : 'px-[13px] py-[10px] text-body-sm text-center tabular-nums whitespace-nowrap align-middle';
+
+    // // tailwind untuk cell header table
   const headCls = printMode
-    ? 'px-[4px] py-[6px] text-[10px] leading-tight font-semibold text-white text-center align-middle'
+    ? 'px-[4px]  pb-[10px] text-[9px] leading-tight font-semibold text-white text-center align-middle'
     : 'px-[13px] py-[10px] text-caption font-semibold text-white text-center align-middle whitespace-nowrap';
+
+    // tailwind khusus untuk nama Anak
+  // lebar kolom nama
   const nameCellCls = printMode
-    ? 'px-[6px] py-[6px] text-[11px] leading-tight text-center font-medium align-middle'
+    ? 'px-[6px]  pb-[10px] text-[9px] leading-tight text-center font-medium align-middle'
     : 'px-[13px] py-[10px] text-body-sm text-center font-medium align-middle';
 
-  // Awal tiap grup indikator (selain yang pertama) diberi pemisah tebal.
-  const groupBorder = (variant: 'header' | 'cell', gIdx: number, sIdx: number) =>
-    indicatorGroupBorderClass(variant, gIdx > 0 && sIdx === 0);
+  // Awal tiap grup indikator (termasuk setelah kolom Jumlah Balita) diberi pemisah tebal.
+  const groupBorder = (variant: 'header' | 'cell', _gIdx: number, sIdx: number) =>
+    indicatorGroupBorderClass(variant, sIdx === 0);
   const jumlahBorder = (variant: 'header' | 'cell') => indicatorGroupBorderClass(variant, false);
 
   return (
