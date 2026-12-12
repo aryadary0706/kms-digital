@@ -3,12 +3,13 @@ import { Form, Input, Select } from 'antd';
 import { CheckCircle2, XCircle, X } from 'lucide-react';
 import Button from '../../components/ui/Button';
 import { useCreateOrangTua } from '../../queries/useOrangTuaQueries';
+import { useToast } from '../../components/ui/Toast';
 
 export default function SeparatedDaftarOrangTuaForm({ idPosyandu, idDesa }) {
   const [form] = Form.useForm();
   const createMutation = useCreateOrangTua();
   const [notice, setNotice] = useState(null);
-
+  const toast = useToast();
   const isPending = createMutation.isPending;
 
   const handleSubmit = () => {
@@ -30,17 +31,16 @@ export default function SeparatedDaftarOrangTuaForm({ idPosyandu, idDesa }) {
           },
           {
             onSuccess: () => {
-              setNotice({
-                type: 'success',
-                message: `Orang tua "${values.nama}" berhasil didaftarkan.`,
-              });
+              toast.success('Berhasil menambahkan orang tua');
               form.resetFields();
             },
-            onError: (err) =>
+            onError: (err) => {
               setNotice({
                 type: 'error',
                 message: err?.message ?? 'Gagal menambahkan orang tua',
-              }),
+              });
+              toast.error(err?.message ?? 'Gagal memperbarui orang tua');
+            },
           }
         );
       })
@@ -56,6 +56,7 @@ export default function SeparatedDaftarOrangTuaForm({ idPosyandu, idDesa }) {
 
   return (
     <div className="bg-white border border-light-ash rounded-default shadow-card border-t-2 border-t-primary-500 p-[25px] space-y-[17px]">
+      {toast.contextHolder}
       <h2 className="text-heading font-semibold text-deep-slate">
         Tambah Orang Tua
       </h2>

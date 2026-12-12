@@ -22,7 +22,7 @@ import SeparatedDaftarOrangTuaForm from './SeparatedDaftarOrangTuaForm';
 const TABS = [
   { key: 'pending', label: 'Menunggu Persetujuan' },
   { key: 'aktif', label: 'Daftar Orang Tua' },
-  { key: 'registrasi', label: 'Tambah' },
+  { key: 'registrasi', label: 'Tambah Orang Tua' },
 ];
 
 const normalizeStatus = (status) => {

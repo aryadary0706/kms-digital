@@ -11,7 +11,7 @@ export const approveApi = {
 
   // perubahan
   approveOrangTua: (id) =>
-    api.post(`/api/posyandu/orang-tua/${id}/approve`),
+    api.post(`/api/posyandu/orang-tua/${id}/approve`, { status: 1 }),
 
   approveAnak: (id) =>
     api.put(`/api/posyandu/belum-approve/${id}/approve`),
