@@ -1,6 +1,6 @@
-import dayjs from 'dayjs';
-import { toZ } from './zScore';
-import type { ZScoreInput } from './zScore';
+import dayjs from "dayjs";
+import { toZ } from "./zScore";
+import type { ZScoreInput } from "./zScore";
 import {
   BBU,
   BBU_LABEL,
@@ -8,7 +8,7 @@ import {
   classifyBBU,
   computeZScoreBB,
   normalizeBBU,
-} from './statusBB';
+} from "./statusBB";
 import {
   TBU,
   TBU_LABEL,
@@ -16,7 +16,7 @@ import {
   classifyTBU,
   computeZScoreTB,
   normalizeTBU,
-} from './statusTB';
+} from "./statusTB";
 import {
   LKU,
   LKU_LABEL,
@@ -24,7 +24,7 @@ import {
   classifyLKU,
   computeZScoreLK,
   normalizeLKU,
-} from './statusLK';
+} from "./statusLK";
 import {
   BBTB,
   BBTB_LABEL,
@@ -32,13 +32,13 @@ import {
   classifyBBTB,
   computeZScoreGizi,
   normalizeGizi,
-} from './statusGizi';
+} from "./statusGizi";
 
-export * from './statusBB';
-export * from './statusTB';
-export * from './statusLK';
-export * from './statusGizi';
-export { toZ } from './zScore';
+export * from "./statusBB";
+export * from "./statusTB";
+export * from "./statusLK";
+export * from "./statusGizi";
+export { toZ } from "./zScore";
 
 // --- Ringkasan status (5 kategori) untuk badge tunggal & distribusi laporan ---
 //   STUNTING  ← TB/U  sangat pendek / pendek   (z < -2)
@@ -48,15 +48,15 @@ export { toZ } from './zScore';
 //   NORMAL    ← selain di atas (termasuk berisiko gizi lebih & BB/U risiko lebih)
 //   LK/U tidak menentukan status gizi.
 export const STATUS = {
-  NORMAL: 'normal',
-  KURANG: 'kurang',
-  STUNTING: 'stunting',
-  GIZI_LEBIH: 'lebih',
-  OBESITAS: 'obesitas',
-  UNKNOWN: 'unknown',
+  NORMAL: "normal",
+  KURANG: "kurang",
+  STUNTING: "stunting",
+  GIZI_LEBIH: "lebih",
+  OBESITAS: "obesitas",
+  UNKNOWN: "unknown",
 };
 
-type IndikatorKey = 'bbu' | 'tbu' | 'lku' | 'gizi';
+type IndikatorKey = "bbu" | "tbu" | "lku" | "gizi";
 
 const BOBOT_NORMAL = 13;
 
@@ -89,20 +89,22 @@ export const BOBOT_STATUS: Record<IndikatorKey, Record<string, number>> = {
 };
 
 export const TAHAP = {
-  DARURAT: 'darurat',        // tahap 1: bobot 1–4
-  INTERVENSI: 'intervensi',  // tahap 2: bobot 5–9
-  WASPADA: 'waspada',        // tahap 3: bobot 10–12
-  NORMAL: 'normal',          // tahap 4: bobot 13
+  DARURAT: "darurat", // tahap 1: bobot 1–4
+  INTERVENSI: "intervensi", // tahap 2: bobot 5–9
+  WASPADA: "waspada", // tahap 3: bobot 10–12
+  NORMAL: "normal", // tahap 4: bobot 13
 };
 
 export const TAHAP_LABEL: Record<string, string> = {
-  [TAHAP.DARURAT]: 'Darurat',
-  [TAHAP.INTERVENSI]: 'Perlu Intervensi',
-  [TAHAP.WASPADA]: 'Waspada',
-  [TAHAP.NORMAL]: 'Normal',
+  [TAHAP.DARURAT]: "Darurat",
+  [TAHAP.INTERVENSI]: "Perlu Intervensi",
+  [TAHAP.WASPADA]: "Waspada",
+  [TAHAP.NORMAL]: "Normal",
 };
 
-export function tahapFromBobot(bobot: number | null | undefined): string | null {
+export function tahapFromBobot(
+  bobot: number | null | undefined,
+): string | null {
   if (bobot == null) return null;
   if (bobot <= 4) return TAHAP.DARURAT;
   if (bobot <= 9) return TAHAP.INTERVENSI;
@@ -111,23 +113,25 @@ export function tahapFromBobot(bobot: number | null | undefined): string | null 
 }
 
 export function toneFromBobot(bobot: number | null | undefined): string {
-  if (bobot == null) return 'unknown';
-  if (bobot <= 9) return 'danger';
-  if (bobot <= 12) return 'warning';
-  return 'normal';
+  if (bobot == null) return "unknown";
+  if (bobot <= 9) return "danger";
+  if (bobot <= 12) return "warning";
+  return "normal";
 }
 
 // Bila bobot sama (mis. semua normal = 13), yang dipilih indikator paling awal di urutan ini.
-const URUTAN_INDIKATOR: IndikatorKey[] = ['gizi', 'lku', 'tbu', 'bbu'];
+const URUTAN_INDIKATOR: IndikatorKey[] = ["gizi", "lku", "tbu", "bbu"];
 
 export interface StatusPrioritas {
-  type: IndicatorType;   // indikator asal status, untuk label & warna badge
-  status: string;        // nilai kategori, mis. 'gizi_buruk', 'mikrosefali'
-  bobot: number | null;  // null bila tidak ada indikator yang bisa dihitung
+  type: IndicatorType; // indikator asal status, untuk label & warna badge
+  status: string; // nilai kategori, mis. 'gizi_buruk', 'mikrosefali'
+  bobot: number | null; // null bila tidak ada indikator yang bisa dihitung
 }
 
 // Dari 4 status anak, ambil satu yang bobotnya paling kecil. Status 'unknown' dilewati.
-export function pilihStatusPrioritas(kategori: Record<IndikatorKey, string>): StatusPrioritas {
+export function pilihStatusPrioritas(
+  kategori: Record<IndikatorKey, string>,
+): StatusPrioritas {
   let terpilih: StatusPrioritas | null = null;
   for (const key of URUTAN_INDIKATOR) {
     const status = kategori[key];
@@ -137,7 +141,7 @@ export function pilihStatusPrioritas(kategori: Record<IndikatorKey, string>): St
       terpilih = { type: key, status, bobot };
     }
   }
-  return terpilih ?? { type: 'status', status: STATUS.UNKNOWN, bobot: null };
+  return terpilih ?? { type: "status", status: STATUS.UNKNOWN, bobot: null };
 }
 
 export function overallStatus({
@@ -213,7 +217,7 @@ export function classifyPengukuran(pengukuran, anak = null) {
           lingkarKepala: toZ(pengukuran.lingkar_kepala),
           gender: anak.gender,
           tanggalLahir: anak.tanggal_lahir,
-          tanggalPengukuran: dayjs(date).format('YYYY-MM-DD'),
+          tanggalPengukuran: dayjs(date).format("YYYY-MM-DD"),
         })
       : {
           zScoreBB: toZ(pengukuran.z_score_berat),
@@ -224,32 +228,32 @@ export function classifyPengukuran(pengukuran, anak = null) {
 
   const { bbu, tbu, lku, bbtb } = classifyAll(zScores);
   return {
-    bbu: bbu,
-    tbu: tbu,
-    lku: lku,
-    gizi: bbtb
+    bbu: bbu !== BBU.UNKNOWN ? bbu : normalizeBBU(statistik?.berat),
+    tbu: tbu !== TBU.UNKNOWN ? tbu : normalizeTBU(statistik?.tinggi),
+    lku: lku !== LKU.UNKNOWN ? lku : normalizeLKU(statistik?.lingkar_kepala),
+    gizi: bbtb !== BBTB.UNKNOWN ? bbtb : normalizeGizi(statistik?.gizi),
   };
 }
 
 // --- Label & tone untuk tampilan ---
 
-export type IndicatorType = 'bbu' | 'tbu' | 'lku' | 'gizi' | 'status';
+export type IndicatorType = "bbu" | "tbu" | "lku" | "gizi" | "status";
 
 export const STATUS_LABEL = {
-  [STATUS.NORMAL]: 'Normal',
-  [STATUS.KURANG]: 'Kurang',
-  [STATUS.STUNTING]: 'Stunting',
-  [STATUS.GIZI_LEBIH]: 'Lebih',
-  [STATUS.OBESITAS]: 'Obesitas',
-  [STATUS.UNKNOWN]: '-',
+  [STATUS.NORMAL]: "Normal",
+  [STATUS.KURANG]: "Kurang",
+  [STATUS.STUNTING]: "Stunting",
+  [STATUS.GIZI_LEBIH]: "Lebih",
+  [STATUS.OBESITAS]: "Obesitas",
+  [STATUS.UNKNOWN]: "-",
 };
 
 export const STATUS_TONE = {
-  [STATUS.STUNTING]: 'danger',
-  [STATUS.OBESITAS]: 'danger',
-  [STATUS.GIZI_LEBIH]: 'warning',
-  [STATUS.KURANG]: 'warning',
-  [STATUS.NORMAL]: 'normal',
+  [STATUS.STUNTING]: "danger",
+  [STATUS.OBESITAS]: "danger",
+  [STATUS.GIZI_LEBIH]: "warning",
+  [STATUS.KURANG]: "warning",
+  [STATUS.NORMAL]: "normal",
 };
 
 const BADGE_LABEL_BY_TYPE: Record<IndicatorType, Record<string, string>> = {
@@ -261,11 +265,11 @@ const BADGE_LABEL_BY_TYPE: Record<IndicatorType, Record<string, string>> = {
 };
 
 export function indicatorLabel(type: IndicatorType, status: string): string {
-  return BADGE_LABEL_BY_TYPE[type]?.[status] ?? 'unknown';
+  return BADGE_LABEL_BY_TYPE[type]?.[status] ?? "unknown";
 }
 
 export function indicatorTone(type: IndicatorType, status: string): string {
-  if (type === 'status') return STATUS_TONE[status] ?? 'unknown';
+  if (type === "status") return STATUS_TONE[status] ?? "unknown";
   return toneFromBobot(BOBOT_STATUS[type]?.[status]);
 }
 
@@ -277,7 +281,7 @@ export const INDICATOR_LABEL = {
   ...TBU_LABEL,
   ...BBTB_LABEL,
   ...LKU_LABEL,
-  unknown: '-',
+  unknown: "-",
 };
 
 const toneMap = (key: IndikatorKey) =>
@@ -286,9 +290,9 @@ const toneMap = (key: IndikatorKey) =>
   );
 
 export const INDICATOR_TONE = {
-  ...toneMap('bbu'),
-  ...toneMap('tbu'),
-  ...toneMap('lku'),
-  ...toneMap('gizi'),
-  unknown: 'unknown',
+  ...toneMap("bbu"),
+  ...toneMap("tbu"),
+  ...toneMap("lku"),
+  ...toneMap("gizi"),
+  unknown: "unknown",
 };

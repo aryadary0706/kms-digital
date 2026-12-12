@@ -98,17 +98,17 @@ export default function BalitaCard({ anak, meta, onUkur, onUlang, onLihat }) {
         </div>
       </div>
 
-      <div className="shrink-0 flex flex-col justify-center w-full sm:w-auto">
+      {!sudahDiukur && <div className="shrink-0 flex flex-col justify-center w-full sm:w-auto">
         <Button
-          variant={sudahDiukur ? 'default' : 'primary'}
+          variant='primary'
           size="md"
           leadingIcon={<Pencil size={18} strokeWidth={1.75} />}
           onClick={handleAction}
           className="w-full sm:w-auto"
         >
-          {sudahDiukur ? 'Ubah' : 'Ukur'}
+          Ukur
         </Button>
-      </div>
+      </div>}
     </article>
   );
 }

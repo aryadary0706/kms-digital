@@ -32,7 +32,10 @@ export const toZ = (v) => (v == null || v === '' ? null : Number(v));
 
 export function umurBulan({ tanggalLahir, tanggalPengukuran }: ZScoreInput): number | null {
   if (!tanggalLahir || !tanggalPengukuran) return null;
-  return monthDiff(dayjs(tanggalLahir), dayjs(tanggalPengukuran));
+  return monthDiff(
+    dayjs(tanggalLahir).startOf('day'),
+    dayjs(tanggalPengukuran).startOf('day'),
+  );
 }
 
 export function findByBulan(dataset: any[], umur: number) {

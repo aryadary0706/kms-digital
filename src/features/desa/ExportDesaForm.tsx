@@ -56,7 +56,7 @@ export default function ExportDesaForm({ posyanduList = EMPTY_POSYANDU_LIST, pri
     try {
       setIsPrinting(true);
       const desaName = `kel ${user?.nama_desa ?? user?.desa_name ?? 'KMS'}`;
-      const filename = `Rekap posyandu kel ${desaName}-${dayjs().format('YYYY-MM-DD')}.pdf`;
+      const filename = `Rekap posyandu ${desaName}-${dayjs().format('YYYY-MM-DD')}.pdf`;
       await printElementToPdf(printableRef.current, filename);
       toast.success('Laporan PDF berhasil dibuat');
       setIsPrinting(false);
@@ -154,10 +154,10 @@ export default function ExportDesaForm({ posyanduList = EMPTY_POSYANDU_LIST, pri
           <div className="space-y-[13px] md:border-l md:border-light-ash md:pl-[25px]">
             <div>
               <p className="text-body-sm font-semibold text-deep-slate">
-                Cetak Rekap Akumulasi Status Gizi Balita
+                Unduh Rekap Laporan Status Gizi Balita
               </p>
               <p className="text-caption text-graphite mt-1">
-                Cetak rekap laporan status gizi balita dari semua posyandu dalam format PDF siap cetak.
+                Untuk mengunduh rekap laporan status gizi balita dari semua posyandu dalam format PDF siap cetak.
               </p>
             </div>
             <Button

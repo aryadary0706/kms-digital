@@ -44,9 +44,9 @@ export function computeZScoreGizi(input: ZScoreInput) {
   const pb = roundPbToHalfStep(input.tinggi);
   let dataset;
   if (input.gender === GENDER.MALE) {
-    dataset = umur <= 24 ? bbtbPria24 : bbtbPria60;
+    dataset = umur < 24 ? bbtbPria24 : bbtbPria60;
   } else {
-    dataset = umur <= 24 ? bbtbPerempuan24 : bbtbPerempuan60;
+    dataset = umur < 24 ? bbtbPerempuan24 : bbtbPerempuan60;
   }
   return zFromReference(input.berat, findByPb(dataset, pb));
 }

@@ -409,7 +409,7 @@ const LaporanDesa = function LaporanDesa({ ref }: { ref?: Ref<HTMLDivElement> })
       <div aria-hidden="true" className="fixed top-0 left-[-10000px] w-[1030px] pointer-events-none">
         <div ref={ref} className="flex flex-col gap-[17px] bg-faint-fog">
           <LaporanDesaContent agg={agg} isError={isError} printMode />
-          <Card title="Rekap Tahap Kondisi Anak per Posyandu">
+          <Card title="Rekap Tahap Kondisi Anak">
             <TahapTabel perPosyandu={agg.perPosyandu} distribusi={agg} printMode />
           </Card>
         </div>
