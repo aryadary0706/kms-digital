@@ -1,4 +1,6 @@
 import React from 'react';
+import { Link } from 'react-router-dom';
+import { ArrowLeft } from 'lucide-react';
 import PageHeader from '../../components/ui/PageHeader';
 import GuideDownloadButton from '../../features/user-guide/components/GuideDownloadButton';
 import GuideRoleSection from '../../features/user-guide/components/GuideRoleSection';
@@ -8,6 +10,15 @@ import { guideContent } from '../../features/user-guide/data/guideContent';
 export function UserGuidePage() {
   return (
     <main className="min-h-screen bg-faint-fog">
+      <div className="max-w-page mx-auto px-[17px] md:px-[25px] pt-[25px]">
+        <Link
+          to="/"
+          className="inline-flex items-center gap-2 rounded-full border border-light-ash bg-white px-[17px] py-[9px] text-body-sm font-semibold text-graphite transition-colors duration-150 hover:border-primary-300 hover:text-primary-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2"
+        >
+          <ArrowLeft size={16} strokeWidth={2} />
+          Kembali ke Beranda
+        </Link>
+      </div>
       <PageHeader
         eyebrow="User Guide"
         title="Panduan Penggunaan KMS Digital"

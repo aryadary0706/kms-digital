@@ -1,6 +1,6 @@
 export type GuideRoleId =
   | 'ADMIN'
-  | 'DESA'
+  | 'LURAH'
   | 'KADER_POSYANDU'
   | 'TENAGA_KESEHATAN'
   | 'ORANG_TUA';

@@ -11,7 +11,7 @@ export const guideContent: GuideRole[] = [
         id: 'admin-dashboard-ringkas',
         title: 'Tinjau ringkasan dashboard',
         route: '/admin/dashboard',
-        screenshotFile: 'admin-dashboard-home.png',
+        screenshotFile: 'admin-dashboard.png',
         purpose: 'Memulai pemantauan operasional dari ringkasan utama.',
         steps: [
           {
@@ -47,46 +47,6 @@ export const guideContent: GuideRole[] = [
         ],
       },
       {
-        id: 'admin-desa',
-        title: 'Kelola data desa',
-        route: '/admin/dashboard/desa',
-        screenshotFile: 'admin-desa.png',
-        purpose: 'Menambah dan menghapus data desa yang terdaftar di sistem.',
-        steps: [
-          {
-            id: 'open-desa-module',
-            label: 'Buka modul desa',
-            action: 'Buka menu Data Master lalu masuk ke halaman Desa.',
-            result: 'Daftar desa dan form tambah desa terlihat.',
-          },
-          {
-            id: 'add-village',
-            label: 'Tambah desa',
-            action: 'Klik Tambah Desa untuk membuka modal input data desa.',
-            result: 'Form tambah desa muncul di tengah layar.',
-          },
-          {
-            id: 'fill-village-form',
-            label: 'Isi detail desa',
-            action:
-              'Isi nama desa, kata sandi, dan konfirmasi kata sandi sebelum menyimpan.',
-            result: 'Data desa siap divalidasi dan disimpan.',
-          },
-          {
-            id: 'review-village-table',
-            label: 'Simpan dan cek daftar',
-            action: 'Klik Simpan lalu cek tabel untuk memastikan desa baru muncul.',
-            result: 'Daftar desa terbarui setelah penyimpanan.',
-          },
-        ],
-        expectedResult:
-          'Admin dapat menambah atau menghapus desa dan melihat daftar yang selalu mutakhir.',
-        tips: [
-          'Pastikan nama desa konsisten agar tidak muncul data ganda.',
-          'Gunakan pencarian tabel jika daftar desa sudah banyak.',
-        ],
-      },
-      {
         id: 'admin-posyandu',
         title: 'Kelola data posyandu',
         route: '/admin/dashboard/posyandu',
@@ -98,12 +58,6 @@ export const guideContent: GuideRole[] = [
             label: 'Buka modul posyandu',
             action: 'Masuk ke halaman Posyandu dari data master admin.',
             result: 'Daftar posyandu tampil bersama statistik ringkas.',
-          },
-          {
-            id: 'choose-village-for-posyandu',
-            label: 'Pilih desa',
-            action: 'Pilih desa yang sesuai pada field dropdown di form posyandu.',
-            result: 'Posyandu terhubung dengan desa yang benar.',
           },
           {
             id: 'save-posyandu',
@@ -129,7 +83,7 @@ export const guideContent: GuideRole[] = [
         id: 'admin-kader-posyandu',
         title: 'Kelola kader posyandu',
         route: '/admin/dashboard/kader-posyandu',
-        screenshotFile: 'admin-kader-posyandu.png',
+        screenshotFile: 'admin-kader.png',
         purpose: 'Mengelola akun kader posyandu dan status persetujuannya.',
         steps: [
           {
@@ -175,8 +129,8 @@ export const guideContent: GuideRole[] = [
         id: 'admin-tenaga-kesehatan',
         title: 'Kelola tenaga kesehatan',
         route: '/admin/dashboard/tenaga-kesehatan',
-        screenshotFile: 'admin-tenaga-kesehatan.png',
-        purpose: 'Menambahkan dan memelihara daftar tenaga kesehatan per desa.',
+        screenshotFile: 'admin-tenkes.png',
+        purpose: 'Menambahkan dan memelihara daftar tenaga kesehatan.',
         steps: [
           {
             id: 'open-nakes-module',
@@ -205,6 +159,45 @@ export const guideContent: GuideRole[] = [
         ],
         expectedResult:
           'Admin dapat mengelola akun tenaga kesehatan yang terhubung dengan desa masing-masing.',
+        tips: [
+          'Pastikan data desa sudah benar sebelum menambahkan akun baru.',
+          'Gunakan hapus hanya untuk akun yang memang tidak aktif lagi.',
+        ],
+      },
+      {
+        id: 'admin-petugas-kelurahan',
+        title: 'Kelola Petugas Kelurahan',
+        route: '/admin/dashboard/petugas-kelurahan',
+        screenshotFile: 'admin-petugas-kelurahan.png',
+        purpose: 'Menambahkan dan memelihara daftar petugas kelurahan.',
+        steps: [
+          {
+            id: 'open-petugas-module',
+            label: 'Buka modul petugas',
+            action: 'Masuk ke halaman Petugas Kelurahan dari menu admin.',
+            result: 'Daftar Petugas Kelurahan dan statistik ringkas tampil.',
+          },
+          {
+            id: 'register-nakes',
+            label: 'Registrasi Petugas Kelurahan',
+            action: 'Klik Tambah Petugas Kelurahan lalu isi data akun baru.',
+            result: 'Form registrasi Petugas Kelurahan terbuka.',
+          },
+          {
+            id: 'fill-nakes-form',
+            label: 'Isi data petugas',
+            action: 'Isi nama, email, kata sandi, dan pilih desa yang sesuai.',
+            result: 'Data Petugas Kelurahan siap disimpan.',
+          },
+          {
+            id: 'remove-nakes',
+            label: 'Hapus akun',
+            action: 'Gunakan tombol hapus jika akun Petugas Kelurahan tidak lagi aktif.',
+            result: 'Daftar Petugas Kelurahan tetap terjaga kebersihannya.',
+          },
+        ],
+        expectedResult:
+          'Admin dapat mengelola akun Petugas Kelurahan yang terhubung dengan desa masing-masing.',
         tips: [
           'Pastikan data desa sudah benar sebelum menambahkan akun baru.',
           'Gunakan hapus hanya untuk akun yang memang tidak aktif lagi.',
@@ -265,7 +258,7 @@ export const guideContent: GuideRole[] = [
         id: 'admin-artikel-baru',
         title: 'Buat artikel baru',
         route: '/admin/dashboard/artikel/baru',
-        screenshotFile: 'admin-artikel-baru.png',
+        screenshotFile: 'admin-tulis-artikel.png',
         purpose: 'Membuat konten baru untuk publikasi aplikasi.',
         steps: [
           {
@@ -303,16 +296,16 @@ export const guideContent: GuideRole[] = [
     ],
   },
   {
-    id: 'DESA',
-    title: 'Desa',
-    summary: 'Memantau beranda desa, membaca rekap gizi, dan menyiapkan laporan layanan yang ditampilkan untuk masyarakat.',
+    id: 'LURAH',
+    title: 'Petugas Kelurahan',
+    summary: 'Memantau beranda, membaca rekap gizi, dan menyiapkan laporan layanan yang ditampilkan untuk masyarakat.',
     accentColor: '#0F766E',
     sections: [
       {
         id: 'desa-beranda',
-        title: 'Lihat beranda desa',
+        title: 'Lihat beranda',
         route: '/desa/beranda',
-        screenshotFile: 'desa-beranda.png',
+        screenshotFile: 'lurah-beranda.png',
         purpose: 'Meninjau informasi layanan yang tampil untuk warga.',
         steps: [
           {
@@ -359,7 +352,7 @@ export const guideContent: GuideRole[] = [
         id: 'kader-balita',
         title: 'Kelola daftar balita',
         route: '/kader/balita',
-        screenshotFile: 'kader-balita.png',
+        screenshotFile: 'kader-list-balita.png',
         purpose: 'Memeriksa dan memperbarui daftar balita terdaftar.',
         steps: [
           {
@@ -403,7 +396,7 @@ export const guideContent: GuideRole[] = [
         id: 'kader-balita-detail',
         title: 'Buka detail balita',
         route: '/kader/balita/1',
-        screenshotFile: 'kader-balita-detail.png',
+        screenshotFile: 'kader-detail-balita.png',
         purpose: 'Meninjau riwayat balita dan memperbarui pengukuran yang sudah ada.',
         steps: [
           {
@@ -442,7 +435,7 @@ export const guideContent: GuideRole[] = [
         id: 'kader-orangtua',
         title: 'Kelola data orang tua',
         route: '/kader/orangtua',
-        screenshotFile: 'kader-orangtua.png',
+        screenshotFile: 'kader-orang-tua.png',
         purpose: 'Memastikan data orang tua terhubung dengan balita.',
         steps: [
           {
@@ -528,7 +521,7 @@ export const guideContent: GuideRole[] = [
         id: 'tenkes-forum',
         title: 'Ikuti forum tenaga kesehatan',
         route: '/tenkes/forum',
-        screenshotFile: 'tenkes-forum.png',
+        screenshotFile: 'tenaga-kesehatan-forum.png',
         purpose: 'Mengoordinasikan diskusi tindak lanjut di forum.',
         steps: [
           {
@@ -567,7 +560,7 @@ export const guideContent: GuideRole[] = [
         id: 'tenkes-balita-detail',
         title: 'Buka detail pertanyaan',
         route: '/tenkes/balita/1',
-        screenshotFile: 'tenkes-balita-detail.png',
+        screenshotFile: 'tenaga-kesehatan-detail-pertanyaan.png',
         purpose: 'Membaca detail pertanyaan sebelum memberi jawaban atau saran medis.',
         steps: [
           {
@@ -608,7 +601,7 @@ export const guideContent: GuideRole[] = [
         id: 'orangtua-balita',
         title: 'Lihat data balita',
         route: '/orangtua/balita',
-        screenshotFile: 'orangtua-balita.png',
+        screenshotFile: 'ortu-beranda.png',
         purpose: 'Memantau ringkasan data tumbuh kembang anak.',
         steps: [
           {
@@ -641,7 +634,7 @@ export const guideContent: GuideRole[] = [
         id: 'orangtua-forum',
         title: 'Masuk forum orang tua',
         route: '/orangtua/forum',
-        screenshotFile: 'orangtua-forum.png',
+        screenshotFile: 'ortu-beranda-forum.png',
         purpose: 'Membaca dan mengikuti diskusi komunitas orang tua.',
         steps: [
           {
@@ -674,7 +667,7 @@ export const guideContent: GuideRole[] = [
         id: 'orangtua-forum-detail',
         title: 'Buka detail forum',
         route: '/orangtua/forum/1',
-        screenshotFile: 'orangtua-forum-detail.png',
+        screenshotFile: 'ortu-detail-forum.png',
         purpose: 'Meninjau percakapan topik forum secara lengkap.',
         steps: [
           {
@@ -707,7 +700,7 @@ export const guideContent: GuideRole[] = [
         id: 'orangtua-balita-detail',
         title: 'Buka detail balita',
         route: '/orangtua/balita/1',
-        screenshotFile: 'orangtua-balita-detail.png',
+        screenshotFile: 'ortu-detail-anak.png',
         purpose: 'Memeriksa detail anak sebelum melakukan tindak lanjut.',
         steps: [
           {
