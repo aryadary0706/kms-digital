@@ -13,7 +13,7 @@ import {
   aggregateDesa,
   type AggregatedDesa,
   type PerPosyanduSummary,
-} from './aggregateDesa';
+} from './statistikanak';
 import {
   INDICATOR_TONE,
   BBU,
@@ -410,7 +410,7 @@ const LaporanDesa = function LaporanDesa({ ref }: { ref?: Ref<HTMLDivElement> })
         <div ref={ref} className="flex flex-col gap-[17px] bg-faint-fog">
           <LaporanDesaContent agg={agg} isError={isError} printMode />
           <Card title="Rekap Tahap Kondisi Anak">
-            <TahapTabel perPosyandu={agg.perPosyandu} distribusi={agg} printMode />
+            <TahapTabel distribusiTahap={agg.distribusiTahap} printMode />
           </Card>
         </div>
       </div>
