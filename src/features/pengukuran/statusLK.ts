@@ -30,7 +30,6 @@ export function classifyLKU(z) {
   return LKU.MAKROSEFALI;
 }
 
-// String dari backend (mis. "Mikrosefali") → enum lokal.
 export function normalizeLKU(s: string | null | undefined): string {
   if (!s) return LKU.UNKNOWN;
   const map: Record<string, string> = {
@@ -55,6 +54,7 @@ export const LKU_BADGE_LABEL = {
   [LKU.MAKROSEFALI]: 'LK: Makrosefali',
 };
 
+// Tone warna
 export const LKU_TONE = {
   [LKU.MIKROSEFALI]: 'danger',
   [LKU.NORMAL]: 'normal',

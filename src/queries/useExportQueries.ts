@@ -15,7 +15,7 @@ export function useExportXlsxDesa() {
     mutationFn: ({ desa, bulan, tahun, id }: ExportCsvDesaPayload) =>
       laporanApi.exportCsvDesa({ desa, bulan, tahun, id }) as unknown as Promise<Blob>,
     onSuccess: (blob, variables) => {
-      const name = `data-laporan-gizi-anak-${variables.desa}-${variables.id}-${variables.tahun}-${variables.bulan}.xlsx`;
+      const name = `data balita ${variables.desa}-${variables.tahun}-${variables.bulan}.xlsx`;
       downloadBlob(blob as Blob, name);
     },
   });

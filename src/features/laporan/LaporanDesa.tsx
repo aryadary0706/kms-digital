@@ -29,6 +29,7 @@ import {
 } from './indicatorTableStyles';
 import { useTablePagination } from '../../hooks/useTablePagination';
 import TablePagination from './TablePagination';
+import { TahapTabel } from './LaporanKondisiAnak';
 
 const LABEL_MAP: Record<string, string> = {
   normal: 'Normal',
@@ -160,7 +161,6 @@ export function RekapTabel({
   const groupBorder = (variant: 'header' | 'cell', _gIdx: number, sIdx: number) =>
     indicatorGroupBorderClass(variant, sIdx === 0);
   const jumlahBorder = (variant: 'header' | 'cell') => indicatorGroupBorderClass(variant, false);
-
   return (
     <div className="space-y-[17px]">
       <div className={wrapperCls}>
@@ -338,7 +338,19 @@ function LaporanDesaContent({
         </Card>
       )}
 
-      <Card title="Rekap Gizi per Posyandu">
+      <Card
+        title={
+          <div className="flex items-center justify-between gap-[13px] flex-wrap">
+            <span>Rekap Gizi per Posyandu</span>
+            {agg.perPosyandu.length > 0 && agg.totalBalita > 0 && agg.tanpaPosyandu === 0 && agg.posyanduTidakDikenal === 0 && (
+              <span className="inline-flex items-center gap-[6px] rounded-full bg-success-bg px-[12px] py-[4px] text-caption font-medium text-success">
+                <CheckCircle2 size={14} strokeWidth={2} />
+                Data rekap kelurahan sudah lengkap
+              </span>
+            )}
+          </div>
+        }
+      >
         <RekapTabel
           perPosyandu={agg.perPosyandu}
           distribusiBB={agg.distribusiBB}
@@ -348,15 +360,6 @@ function LaporanDesaContent({
           printMode={printMode}
         />
       </Card>
-
-      {agg.perPosyandu.length > 0 && agg.totalBalita > 0 && agg.tanpaPosyandu === 0 && agg.posyanduTidakDikenal === 0 && (
-        <Card>
-          <div className="flex items-center gap-[13px] text-body-sm text-success">
-            <CheckCircle2 size={18} strokeWidth={2} />
-            Data rekap kelurahan sudah lengkap.
-          </div>
-        </Card>
-      )}
     </>
   );
 }
@@ -402,11 +405,13 @@ const LaporanDesa = function LaporanDesa({ ref }: { ref?: Ref<HTMLDivElement> })
         <LaporanDesaContent agg={agg} isError={isError} />
       </div>
 
-      {/* Versi cetak PDF: disembunyikan di luar layar. Ref dipasang di elemen dalam,
-          karena html2pdf meng-clone elemen itu saja (tanpa posisi off-screen pembungkusnya). */}
+      {/* Versi cetak PDF: disembunyikan di luar layar. Ref dipasang di elemen dalam, karena html2pdf meng-clone elemen itu saja (tanpa posisi off-screen pembungkusnya). */}
       <div aria-hidden="true" className="fixed top-0 left-[-10000px] w-[1030px] pointer-events-none">
         <div ref={ref} className="flex flex-col gap-[17px] bg-faint-fog">
           <LaporanDesaContent agg={agg} isError={isError} printMode />
+          <Card title="Rekap Tahap Kondisi Anak per Posyandu">
+            <TahapTabel perPosyandu={agg.perPosyandu} distribusi={agg} printMode />
+          </Card>
         </div>
       </div>
     </>

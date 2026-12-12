@@ -33,7 +33,7 @@ export function classifyBBU(z) {
   return BBU.LEBIH;
 }
 
-// String dari backend (mis. "Kurus") → enum lokal.
+// Koreksi dari BE: String dari backend (mis. "Kurus") → enum lokal.
 export function normalizeBBU(s: string | null | undefined): string {
   if (!s) return BBU.UNKNOWN;
   const map: Record<string, string> = {
@@ -61,6 +61,7 @@ export const BBU_BADGE_LABEL = {
   [BBU.LEBIH]: 'BB: Lebih',
 };
 
+// Tone warna
 export const BBU_TONE = {
   [BBU.SANGAT_KURANG]: 'danger',
   [BBU.KURANG]: 'warning',

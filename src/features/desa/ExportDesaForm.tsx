@@ -55,7 +55,8 @@ export default function ExportDesaForm({ posyanduList = EMPTY_POSYANDU_LIST, pri
     }
     try {
       setIsPrinting(true);
-      const filename = `Laporan-Kelurahan-${user?.nama_desa ?? user?.desa_name ?? 'KMS'}-${dayjs().format('YYYY-MM-DD')}.pdf`;
+      const desaName = `kel ${user?.nama_desa ?? user?.desa_name ?? 'KMS'}`;
+      const filename = `Rekap posyandu kel ${desaName}-${dayjs().format('YYYY-MM-DD')}.pdf`;
       await printElementToPdf(printableRef.current, filename);
       toast.success('Laporan PDF berhasil dibuat');
       setIsPrinting(false);
@@ -86,7 +87,7 @@ export default function ExportDesaForm({ posyanduList = EMPTY_POSYANDU_LIST, pri
           <div className="space-y-[13px]">
             <div>
               <p className="text-body-sm font-semibold text-deep-slate">
-                Ekspor tabel data pengukuran
+                Unduh tabel data pengukuran
               </p>
               <p className="text-caption text-graphite mt-1">
                 Pilih bulan dan posyandu untuk mengunduh detail pengukuran setiap balita.
@@ -123,13 +124,13 @@ export default function ExportDesaForm({ posyanduList = EMPTY_POSYANDU_LIST, pri
                   optionFilterProp="children"
                   showSearch
                   className="h-[52px]"
-                  placeholder="Semua Posyandu"
+                  placeholder="Pilih Posyandu"
                 >
-                  <Select.Option value="all">Semua Posyandu</Select.Option>
                   {posyanduList.map((item) => (
+                    // Baris "Total Semua Posyandu" dari BE punya id_posyandu null → dipetakan ke 'all' untuk export
                     <Select.Option
-                      key={item.id_posyandu}
-                      value={item.id_posyandu}
+                      key={item.id_posyandu ?? 'all'}
+                      value={item.id_posyandu ?? 'all'}
                     >
                       {item.nama_posyandu}
                     </Select.Option>
@@ -156,7 +157,7 @@ export default function ExportDesaForm({ posyanduList = EMPTY_POSYANDU_LIST, pri
                 Cetak Rekap Akumulasi Status Gizi Balita
               </p>
               <p className="text-caption text-graphite mt-1">
-                Unduh rekap akumulasi status gizi balita dari setiap posyandu dalam format PDF siap cetak.
+                Cetak rekap laporan status gizi balita dari semua posyandu dalam format PDF siap cetak.
               </p>
             </div>
             <Button

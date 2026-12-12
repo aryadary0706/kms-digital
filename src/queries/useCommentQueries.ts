@@ -68,3 +68,15 @@ export function useCreateComment() {
     },
   });
 }
+
+export function useDeleteComment() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({ commentId }: { commentId: number | string; postId: number | string }) =>
+      commentApi.remove(commentId),
+    onSettled: (_data, _err, { postId }) => {
+      qc.invalidateQueries({ queryKey: qk.comment.byPost(postId) });
+      qc.invalidateQueries({ queryKey: qk.post.all });
+    },
+  });
+}

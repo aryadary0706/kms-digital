@@ -102,10 +102,10 @@ export default function PengukuranForm({ open, onClose, anak, existing, prefillF
       lingkar_lengan: lingkarLengan,
       note: catatan?.trim() || null,
       date: tanggal.format('YYYY-MM-DD'),
-      z_score_berat: zScores?.zScoreBB ?? 0,
-      z_score_tinggi: zScores?.zScoreTB ?? 0,
-      z_score_lingkar_kepala: zScores?.zScoreLK ?? 0,
-      z_score_gizi: zScores?.zScoreGizi ?? 0,
+      z_score_berat: zScores?.zScoreBB ?? null,
+      z_score_tinggi: zScores?.zScoreTB ?? null,
+      z_score_lingkar_kepala: zScores?.zScoreLK ?? null,
+      z_score_gizi: zScores?.zScoreGizi ?? null,
     };
 
     const handlers = {

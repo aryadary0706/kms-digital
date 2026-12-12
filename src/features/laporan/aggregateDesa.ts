@@ -1,16 +1,17 @@
 import {
-  overallStatus,
-  overallStatusFromStrings,
   STATUS,
   classifyBBU,
   classifyTBU,
   classifyLKU,
+  classifyBBTB,
   normalizeBBU,
   normalizeTBU,
   normalizeLKU,
+  normalizeGizi,
   BBU,
   TBU,
   LKU,
+  BBTB_ORDER,
 } from '../pengukuran/statusOverall';
 
 export interface PosyanduStat {
@@ -88,7 +89,6 @@ function isAggregateRow(p: PosyanduStat): boolean {
   );
 }
 
-const GIZI_ORDER = [STATUS.NORMAL, STATUS.KURANG, STATUS.STUNTING, STATUS.OBESITAS];
 
 // Normalisasi key summary API (lowercase backend) → enum lokal
 // e.g. { gemuk: 1, kurus: 2 } → { [BBU.LEBIH]: 1, [BBU.KURANG]: 2 }
@@ -227,7 +227,7 @@ function createSummary(id?: number, nama?: string): PerPosyanduSummary {
     beratBadan: makeEmptyCounts(BBU_ORDER),
     tinggiBadan: makeEmptyCounts(TBU_ORDER),
     lingkarKepala: makeEmptyCounts(LKU_ORDER),
-    gizi: makeEmptyCounts(GIZI_ORDER),
+    gizi: makeEmptyCounts(BBTB_ORDER),
   };
 }
 
@@ -319,23 +319,10 @@ export function aggregateDesaDariAnak({
       ? normalizeLKU(anak.status_lingkaran_kepala_terakhir)
       : classifyLKU(toZ(latest?.z_score_lingkar_kepala));
       
-    let gizi;
-    if (anak.gizi) {
-      gizi = Object.keys(anak.gizi).find((k) => anak.gizi![k] === 1) ?? STATUS.UNKNOWN;
-    } else if (anak.status_gizi_terakhir) {
-      gizi = overallStatusFromStrings({
-        bbuStr: anak.status_berat_terakhir,
-        tbuStr: anak.status_tinggi_terakhir,
-        giziStr: anak.status_gizi_terakhir,
-      });
-    } else {
-      gizi = overallStatus({
-        zScoreBB: toZ(latest?.z_score_berat),
-        zScoreTB: toZ(latest?.z_score_tinggi),
-        zScoreLK: toZ(latest?.z_score_lingkar_kepala),
-        zScoreGizi: toZ(latest?.z_score_gizi),
-      });
-    }
+    // Gizi = kategori BB/TB apa adanya (6 kategori), bukan ringkasan STATUS.
+    const gizi = anak.status_gizi_terakhir
+      ? normalizeGizi(anak.status_gizi_terakhir)
+      : classifyBBTB(toZ(latest?.z_score_gizi));
 
     if ([bbu, tbu, lku, gizi].some((status) => status === 'unknown')) {
       summaryMap.set(idPosyandu, row);

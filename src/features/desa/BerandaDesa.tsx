@@ -5,6 +5,7 @@ import PageHeader from '../../components/ui/PageHeader';
 import { useSession } from '../auth/useSession';
 import { useStatistikGiziDesa } from '../../queries/useLaporanQueries';
 import LaporanDesa from '../laporan/LaporanDesa';
+import LaporanKondisiAnak from '../laporan/LaporanKondisiAnak';
 import ExportDesaForm from './ExportDesaForm';
 import AcaraSection from './AcaraSection';
 import ErrorState from '../../components/ui/ErrorState';
@@ -45,6 +46,7 @@ export default function BerandaDesa() {
         {isError && <ErrorState onRetry={() => refetch()} />}
         <ExportDesaForm posyanduList={posyanduList} printableRef={printableRef} />
         <LaporanDesa ref={printableRef} />
+        <LaporanKondisiAnak />
         <AcaraSection />
       </div>
     </div>

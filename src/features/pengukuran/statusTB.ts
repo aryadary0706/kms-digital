@@ -33,7 +33,7 @@ export function classifyTBU(z) {
   return TBU.TINGGI;
 }
 
-// String dari backend (mis. "Pendek") → enum lokal.
+// Koreksi untuk BE: String dari backend (mis. "Pendek") → enum lokal.
 export function normalizeTBU(s: string | null | undefined): string {
   if (!s) return TBU.UNKNOWN;
   const map: Record<string, string> = {
@@ -61,6 +61,7 @@ export const TBU_BADGE_LABEL = {
   [TBU.TINGGI]: 'TB: Tinggi',
 };
 
+// Tone warna
 export const TBU_TONE = {
   [TBU.SANGAT_PENDEK]: 'danger',
   [TBU.PENDEK]: 'warning',

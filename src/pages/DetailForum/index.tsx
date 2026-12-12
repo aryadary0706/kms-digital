@@ -2,7 +2,7 @@ import { Form, Input } from "antd";
 import dayjs from "dayjs";
 import React from "react";
 import { Link, useParams } from "react-router-dom";
-import { ArrowLeft, Send } from "lucide-react";
+import { ArrowLeft, Send, Trash } from "lucide-react";
 import Navbar from "../../components/layout/Navbar";
 import Button from "../../components/ui/Button";
 import { SkeletonCard } from "../../components/ui/Skeleton";
@@ -10,7 +10,7 @@ import avatar from "../../assets/icon/user.png";
 import { useToast } from "../../components/ui/Toast";
 import { useSession } from "../../features/auth/useSession";
 import { usePostDetail } from "../../queries/usePostQueries";
-import { useCreateComment } from "../../queries/useCommentQueries";
+import { useCreateComment, useDeleteComment } from "../../queries/useCommentQueries";
 
 export default function DetailForum() {
   const { id } = useParams();
@@ -23,6 +23,18 @@ export default function DetailForum() {
   const { data: detailPost, isLoading: postLoading } = usePostDetail(id);
   const comments = detailPost?.comments ?? [];
   const createComment = useCreateComment();
+  const deleteComment = useDeleteComment();
+
+  const onDeleteComment = (commentId) => {
+    deleteComment.mutate(
+      { commentId, postId: id },
+      {
+        onSuccess: () => toast.success("Komentar berhasil dihapus"),
+        onError: (err) =>
+          toast.error(err?.message ?? "Gagal menghapus komentar"),
+      }
+    );
+  };
 
   const isLoading = postLoading;
 
@@ -48,9 +60,9 @@ export default function DetailForum() {
       <div className="max-w-[720px] mx-auto px-[17px] md:px-[25px] py-[25px] space-y-[25px]">
         <Link
           to={backHref}
-          className="inline-flex items-center gap-2 text-body-sm font-medium text-graphite hover:text-deep-slate transition-colors"
+          className="inline-flex items-center gap-2 text-body-sm font-medium text-danger hover:text-danger/50 transition-colors"
         >
-          <ArrowLeft size={16} strokeWidth={1.75} />
+          <ArrowLeft size={16} strokeWidth={1.75} className="text-danger" />
           Kembali ke daftar pertanyaan
         </Link>
 
@@ -156,27 +168,45 @@ export default function DetailForum() {
                     className="w-9 h-9 rounded-full bg-polar-mist"
                   />
                   <div className="flex-1">
-                    <div className="flex items-baseline justify-between gap-2 flex-wrap">
-                      <p className="text-body-sm font-semibold text-deep-slate">
-                        {item.nama}
-                      </p>
-                      <p className="text-caption text-graphite tabular-nums">
-                        {dayjs(item.time).format("DD MMM YYYY HH:mm")}
-                      </p>
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="flex flex-col gap-0.5 leading-tight">
+                        <p className="text-body-sm font-semibold text-deep-slate leading-tight">
+                          {item.nama}
+                        </p>
+                        <p className="text-caption text-graphite tabular-nums leading-tight">
+                          {dayjs(item.time).format("DD MMM YYYY HH:mm")}
+                        </p>
+                        <p className="text-caption text-graphite leading-tight">
+                          <span
+                            className={`font-medium ${
+                              item.role === "ORANG_TUA"
+                                ? "text-primary-600"
+                                : "text-deep-slate"
+                            }`}
+                          >
+                            {item.role === "ORANG_TUA"
+                              ? "Orang Tua"
+                              : "Tenaga Kesehatan"}
+                          </span>
+                        </p>
+                      </div>
+                      {item.comment_id != null &&
+                          String(item.user_id) === String(user?.id) && (
+                            <Button
+                              variant="danger"
+                              size="sm"
+                              className="shrink-0"
+                              aria-label="Hapus komentar"
+                              onClick={() => onDeleteComment(item.comment_id)}
+                              loading={
+                                deleteComment.isPending &&
+                                deleteComment.variables?.commentId === item.comment_id
+                              }
+                            >
+                              <Trash size={15} />
+                            </Button>
+                          )}
                     </div>
-                    <p className="text-caption text-graphite mt-1">
-                      <span
-                        className={`font-medium ${
-                          item.role === "ORANG_TUA"
-                            ? "text-primary-600"
-                            : "text-deep-slate"
-                        }`}
-                      >
-                        {item.role === "ORANG_TUA"
-                          ? "Orang Tua"
-                          : "Tenaga Kesehatan"}
-                      </span>
-                    </p>
                     <p className="mt-[13px] text-base text-deep-slate whitespace-pre-wrap">
                       {item.content}
                     </p>

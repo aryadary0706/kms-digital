@@ -5,7 +5,6 @@ import {
   BBU,
   BBU_LABEL,
   BBU_BADGE_LABEL,
-  BBU_TONE,
   classifyBBU,
   computeZScoreBB,
   normalizeBBU,
@@ -14,7 +13,6 @@ import {
   TBU,
   TBU_LABEL,
   TBU_BADGE_LABEL,
-  TBU_TONE,
   classifyTBU,
   computeZScoreTB,
   normalizeTBU,
@@ -23,7 +21,6 @@ import {
   LKU,
   LKU_LABEL,
   LKU_BADGE_LABEL,
-  LKU_TONE,
   classifyLKU,
   computeZScoreLK,
   normalizeLKU,
@@ -32,7 +29,6 @@ import {
   BBTB,
   BBTB_LABEL,
   BBTB_BADGE_LABEL,
-  BBTB_TONE,
   classifyBBTB,
   computeZScoreGizi,
   normalizeGizi,
@@ -129,30 +125,6 @@ export interface StatusPrioritas {
   status: string;        // nilai kategori, mis. 'gizi_buruk', 'mikrosefali'
   bobot: number | null;  // null bila tidak ada indikator yang bisa dihitung
 }
-
-// Kategori per indikator → kontribusinya ke status ringkasan.
-const TBU_TO_STATUS = {
-  [TBU.SANGAT_PENDEK]: STATUS.STUNTING,
-  [TBU.PENDEK]: STATUS.STUNTING,
-  [TBU.NORMAL]: STATUS.NORMAL,
-  [TBU.TINGGI]: STATUS.NORMAL,
-};
-
-const BBTB_TO_STATUS = {
-  [BBTB.GIZI_BURUK]: STATUS.KURANG,
-  [BBTB.GIZI_KURANG]: STATUS.KURANG,
-  [BBTB.GIZI_BAIK]: STATUS.NORMAL,
-  [BBTB.BERISIKO_LEBIH]: STATUS.NORMAL,
-  [BBTB.GIZI_LEBIH]: STATUS.GIZI_LEBIH,
-  [BBTB.OBESITAS]: STATUS.OBESITAS,
-};
-
-const BBU_TO_STATUS = {
-  [BBU.SANGAT_KURANG]: STATUS.KURANG,
-  [BBU.KURANG]: STATUS.KURANG,
-  [BBU.NORMAL]: STATUS.NORMAL,
-  [BBU.LEBIH]: STATUS.NORMAL,
-};
 
 // Dari 4 status anak, ambil satu yang bobotnya paling kecil. Status 'unknown' dilewati.
 export function pilihStatusPrioritas(kategori: Record<IndikatorKey, string>): StatusPrioritas {
@@ -251,14 +223,7 @@ export function classifyPengukuran(pengukuran, anak = null) {
         };
 
   const { bbu, tbu, lku, bbtb } = classifyAll(zScores);
-  //const orBackend = (computed: string, fromBackend: string) =>
-    //computed !== 'unknown' ? computed : fromBackend;
-
   return {
-    // bbu: orBackend(bbu, normalizeBBU(statistik?.berat)),
-    // tbu: orBackend(tbu, normalizeTBU(statistik?.tinggi)),
-    // lku: orBackend(lku, normalizeLKU(statistik?.lingkar_kepala)),
-    // gizi: orBackend(bbtb, normalizeGizi(statistik?.gizi)),
     bbu: bbu,
     tbu: tbu,
     lku: lku,
