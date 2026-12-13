@@ -1,8 +1,8 @@
-import { Empty } from "antd";
+import { Empty, Popconfirm, message } from "antd";
 import dayjs from "dayjs";
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { MessageCircle, Plus, ArrowRight, ArrowLeft } from "lucide-react";
+import { MessageCircle, Plus, ArrowRight, ArrowLeft, Trash2 } from "lucide-react";
 import Navbar from "../../components/layout/Navbar";
 import Button from "../../components/ui/Button";
 import { SkeletonCard } from "../../components/ui/Skeleton";
@@ -10,12 +10,23 @@ import FormInputPost from "../../components/form/FormInputPost";
 import avatar from "../../assets/icon/user.png";
 import { useSession } from "../../features/auth/useSession";
 import { ROLE_HOME } from "../../features/auth/roleHome";
-import { usePostList } from "../../queries/usePostQueries";
+import { usePostList, useDeletePost } from "../../queries/usePostQueries";
 
 export default function Post() {
   const [isOpenModalInputPost, setIsOpenModalInputPost] = useState(false);
   const { user, role } = useSession();
   const { data: dataPost, isLoading: postsLoading } = usePostList();
+  const deletePost = useDeletePost();
+
+  const handleDelete = (postId: number) => {
+    deletePost.mutate(
+      { postId },
+      {
+        onSuccess: () => message.success("Pertanyaan berhasil dihapus"),
+        onError: () => message.error("Gagal menghapus pertanyaan"),
+      }
+    );
+  };
 
   const isOrangTua = role === "ORANG_TUA";
   const detailBase = isOrangTua ? "/orangtua/forum" : "/tenkes/balita";
@@ -131,8 +142,8 @@ export default function Post() {
                   <p className="text-caption text-graphite">
                     <span
                       className={`font-medium ${item.role === "ORANG_TUA"
-                          ? "text-primary-600"
-                          : "text-deep-slate"
+                        ? "text-primary-600"
+                        : "text-deep-slate"
                         }`}
                     >
                       {item.role === "ORANG_TUA"
@@ -143,6 +154,25 @@ export default function Post() {
                     {item.content}
                   </p>
                 </div>
+                {item.user_id === user?.id && (
+                  <Popconfirm
+                    title="Hapus pertanyaan?"
+                    description="Pertanyaan beserta jawabannya akan dihapus permanen."
+                    okText="Hapus"
+                    cancelText="Batal"
+                    okButtonProps={{ danger: true }}
+                    onConfirm={() => handleDelete(item.id)}
+                  >
+                    <button
+                      type="button"
+                      aria-label="Hapus pertanyaan"
+                      disabled={deletePost.isPending && deletePost.variables?.postId === item.id}
+                      className="p-[8px] rounded-default text-graphite hover:text-red-600 hover:bg-red-50 transition-colors disabled:opacity-50"
+                    >
+                      <Trash2 size={18} strokeWidth={1.75} />
+                    </button>
+                  </Popconfirm>
+                )}
               </div>
 
               <h3 className="text-heading font-semibold text-deep-slate mb-[13px]">

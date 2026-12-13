@@ -1,6 +1,5 @@
 import { Form, Input } from "antd";
 import dayjs from "dayjs";
-import React from "react";
 import { Link, useParams } from "react-router-dom";
 import { ArrowLeft, Send, Trash } from "lucide-react";
 import Navbar from "../../components/layout/Navbar";

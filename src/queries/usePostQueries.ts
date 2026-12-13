@@ -73,3 +73,14 @@ export function useCreatePost() {
     onSuccess: () => qc.invalidateQueries({ queryKey: qk.post.all }),
   });
 }
+
+export function useDeletePost() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({ postId }: { postId: number | string }) => postApi.remove(postId),
+    onSettled: (_data, _err, { postId }) => {
+      qc.invalidateQueries({ queryKey: qk.comment.byPost(postId) });
+      qc.invalidateQueries({ queryKey: qk.post.all });
+    },
+  });
+}
