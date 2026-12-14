@@ -1,13 +1,14 @@
 import React, { lazy, Suspense, useState, useRef } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import dayjs from 'dayjs';
+import { Alert } from 'antd';
 import { ExclamationCircleOutlined } from '@ant-design/icons';
-import { ArrowLeft, Printer, Pencil } from 'lucide-react';
+import { ArrowLeft, Printer, Pencil, Trash2 } from 'lucide-react';
 import PageHeader from '../../components/ui/PageHeader';
 import Button from '../../components/ui/Button';
 import { useToast } from '../../components/ui/Toast';
 import { useConfirmDialog } from '../../hooks/useConfirmDialog';
-import { useAnakDetail } from '../../queries/useAnakQueries';
+import { useAnakDetail, useDeleteAnak } from '../../queries/useAnakQueries';
 import {
   usePengukuranAnak,
   useDeletePengukuran,
@@ -32,6 +33,7 @@ export default function DetailAnak() {
   const { data: anak, isLoading: anakLoading, isError: anakError, refetch: refetchAnak } = useAnakDetail(id);
   const { data: pengukuran, isLoading: pengukuranLoading, isError: pengukuranError, refetch: refetchPengukuran } = usePengukuranAnak(id);
   const deleteMutation = useDeletePengukuran(id);
+  const deleteAnakMutation = useDeleteAnak();
 
   const [formOpen, setFormOpen] = useState(false);
   const [editing, setEditing] = useState(null);
@@ -88,6 +90,44 @@ export default function DetailAnak() {
   const umur = anak?.tanggal_lahir
     ? dayjs().diff(dayjs(anak.tanggal_lahir), 'month')
     : null;
+
+  const handleDeleteAnak = () => {
+    if (!anak || id == null) return;
+    const lebihDariLimaTahun = umur != null && umur >= 60;
+    confirm({
+      title: 'Hapus data balita?',
+      icon: <ExclamationCircleOutlined />,
+      content: (
+        <div className="flex flex-col gap-3">
+          <Alert
+            type={lebihDariLimaTahun ? 'info' : 'warning'}
+            showIcon
+            title="Disarankan hanya menghapus anak yang berumur lebih dari 5 tahun."
+            description={
+              umur != null
+                ? `Umur ${anak.nama} saat ini ${umur} bulan.`
+                : undefined
+            }
+          />
+          <span>
+            Data {anak.nama} beserta seluruh riwayat pengukurannya akan dihapus dan tidak dapat dikembalikan.
+          </span>
+        </div>
+      ),
+      okText: 'Ya, Hapus',
+      cancelText: 'Batal',
+      okButtonProps: { danger: true },
+      onOk: async () => {
+        try {
+          await deleteAnakMutation.mutateAsync(id);
+          toast.success('Data balita dihapus');
+          navigate(-1);
+        } catch (err) {
+          toast.error(err?.message ?? 'Gagal menghapus data balita');
+        }
+      },
+    });
+  };
 
   // Endpoint detail mengirim kolom mentah: nama_orang_tua (diisi manual) atau relasi orangTua (akun ortu).
   // nama_ortu hanya ada di respons list, jadi dipakai sebagai cadangan.
@@ -150,6 +190,20 @@ export default function DetailAnak() {
               className="mb-4 ml-2"
             >
               Ubah Data Balita
+            </Button>
+          )}
+
+          {canEdit && (
+            <Button
+              variant="danger"
+              size="sm"
+              leadingIcon={<Trash2 size={16} strokeWidth={1.75} />}
+              onClick={handleDeleteAnak}
+              loading={deleteAnakMutation.isPending}
+              disabled={anakLoading || !anak || deleteAnakMutation.isPending}
+              className="mb-4 ml-2"
+            >
+              Hapus Balita
             </Button>
           )}
 
