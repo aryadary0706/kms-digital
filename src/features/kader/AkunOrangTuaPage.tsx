@@ -64,7 +64,7 @@ export default function AkunOrangTuaPage() {
         deleteMutation.mutate(record.id, {
           onSuccess: () => toast.success('Orang tua berhasil dihapus'),
           onError: (err) =>
-            toast.error(err?.message ?? 'Gagal menghapus orang tua'),
+            toast.error('Tidak dapat menghapus orang tua dengan anak yang terdaftar'),
         }),
     });
   };

@@ -178,7 +178,7 @@ export default function PengukuranForm({ open, onClose, anak, existing, prefillF
             label="Tinggi Badan"
             min={0}
             max={118}
-            step={0.5}
+            step={0.1}
             value={tinggi}
             onChange={setTinggi}
             unit="cm"
