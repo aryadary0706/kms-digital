@@ -1,7 +1,11 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import dayjs from 'dayjs';
-import { AlertTriangle, Search, Plus } from 'lucide-react';
+import { AlertTriangle, Search, Plus, RefreshCw } from 'lucide-react';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { posyanduApi } from '../../api/posyandu.api';
+import { qk } from '../../queries/keys';
+import { useToast } from '../../components/ui/Toast';
 import PosyanduHeader from './PosyanduHeader';
 import FilterChip from './FilterChip';
 import BalitaCard from './BalitaCard';
@@ -34,6 +38,14 @@ export default function ModePosyandu() {
   const [prefillFrom, setPrefillFrom] = useState(null);
   const [tambahOpen, setTambahOpen] = useState(false);
   const [sandiOpen, setSandiOpen] = useState(false);
+  const toast = useToast();
+  const qc = useQueryClient();
+  const refreshMutation = useMutation({
+    mutationFn: () => posyanduApi.refresh({ confirm: true }),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: qk.anak.all });
+    },
+  });
 
   const { data: pendingOT } = usePendingOrangTua(true);
   const { data: pendingAnak } = usePendingAnak(true);
@@ -85,6 +97,25 @@ export default function ModePosyandu() {
       onOk: () => {
         logout();
         navigate('/masuk', { replace: true });
+      },
+    });
+  };
+
+  const handleRefresh = () => {
+    confirm({
+      title: 'Refresh data balita?',
+      icon: <AlertTriangle size={20} className="text-danger" />,
+      content: 'Aksi ini akan menghapus balita dengan umur lebih dari 5 tahun (60 Bulan)',
+      okText: 'Ya, Lanjutkan',
+      cancelText: 'Batal',
+      okButtonProps: { danger: true },
+      onOk: async () => {
+        try {
+          await refreshMutation.mutateAsync();
+          toast.success('Balita berumur lebih dari 5 tahun berhasil dihapus');
+        } catch (err: any) {
+          toast.error(err?.response?.data?.message ?? 'Gagal menghapus balita');
+        }
       },
     });
   };
@@ -155,6 +186,16 @@ export default function ModePosyandu() {
             >
               <Search size={18} strokeWidth={1.75} />
             </span>
+          </div>
+          <div>
+            <Button
+              variant="secondary"
+              leadingIcon={<RefreshCw size={18} strokeWidth={1.75} />}
+              onClick={handleRefresh}
+              disabled={refreshMutation.isPending}
+            >
+              refresh
+            </Button>
           </div>
           <div data-tour-id="kader-filter">
             <FilterChip value={filter} onChange={setFilter} counts={counts} />

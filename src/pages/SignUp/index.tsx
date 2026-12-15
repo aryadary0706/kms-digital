@@ -273,7 +273,7 @@ export default function SignUp() {
                     </span>
                   }
                   name="alamat"
-                  rules={[{ required: false }]}
+                  rules={[{ required: true }]}
                 >
                   <Input.TextArea
                     rows={3}
