@@ -127,7 +127,6 @@ export default function ExportDesaForm({ posyanduList = EMPTY_POSYANDU_LIST, pri
                   placeholder="Pilih Posyandu"
                 >
                   {posyanduList.map((item) => (
-                    // Baris "Total Semua Posyandu" dari BE punya id_posyandu null → dipetakan ke 'all' untuk export
                     <Select.Option
                       key={item.id_posyandu ?? 'all'}
                       value={item.id_posyandu ?? 'all'}

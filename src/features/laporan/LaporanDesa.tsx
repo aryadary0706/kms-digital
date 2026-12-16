@@ -29,7 +29,7 @@ import {
 } from './indicatorTableStyles';
 import { useTablePagination } from '../../hooks/useTablePagination';
 import TablePagination from './TablePagination';
-import { TahapTabel } from './LaporanKondisiAnak';
+import { KeteranganTahap, TahapTabel } from './LaporanKondisiAnak';
 
 const LABEL_MAP: Record<string, string> = {
   normal: 'Normal',
@@ -411,6 +411,7 @@ const LaporanDesa = function LaporanDesa({ ref }: { ref?: Ref<HTMLDivElement> })
           <LaporanDesaContent agg={agg} isError={isError} printMode />
           <Card title="Rekap Tahap Kondisi Anak">
             <TahapTabel distribusiTahap={agg.distribusiTahap} printMode />
+            <KeteranganTahap />
           </Card>
         </div>
       </div>

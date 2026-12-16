@@ -31,7 +31,7 @@ interface PengukuranFormProps {
 }
 
 const DEFAULTS = {
-  berat: 8.0,
+  berat: 8.00,
   tinggi: 70.0,
   lingkarKepala: 45.0,
   lingkar_lengan: 13.0,
@@ -168,10 +168,11 @@ export default function PengukuranForm({ open, onClose, anak, existing, prefillF
             label="Berat Badan"
             min={0}
             max={25}
-            step={0.1}
+            step={0.01}
             value={berat}
             onChange={setBerat}
             unit="kg"
+            decimals={2}
           />
 
           <NumberSlider

@@ -9,13 +9,14 @@ export default function NumberSlider({
   value = 0,
   onChange,
   unit = '',
+  decimals = 1
 }) {
   const handleRange = (e) => {
     const next = parseFloat(e.target.value);
-    if (!Number.isNaN(next)) onChange?.(Number(next.toFixed(1)));
+    if (!Number.isNaN(next)) onChange?.(Number(next.toFixed(2)));
   };
-  const dec = () => onChange?.(Number(Math.max(min, value - step).toFixed(1)));
-  const inc = () => onChange?.(Number(Math.min(max, value + step).toFixed(1)));
+  const dec = () => onChange?.(Number(Math.max(min, value - step).toFixed(2)));
+  const inc = () => onChange?.(Number(Math.min(max, value + step).toFixed(2)));
 
   return (
     <div className="rounded-default border border-light-ash bg-white p-[21px]">
@@ -24,7 +25,7 @@ export default function NumberSlider({
           <span className="text-overline text-graphite uppercase">{label}</span>
         )}
         <div className="text-heading font-semibold text-deep-slate tabular-nums">
-          {value.toFixed(1)}
+          {Number(value).toFixed(decimals)}
           {unit && <span className="text-body-sm text-graphite ml-1">{unit}</span>}
         </div>
       </div>

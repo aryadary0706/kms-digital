@@ -75,6 +75,22 @@ function K({ a, children }: { a: keyof typeof ASPEK_COLOR; children: React.React
   return <span className={`font-medium ${ASPEK_COLOR[a]}`}>{children}</span>;
 }
 
+export function KeteranganTahap() {
+  return (
+    <div className="mt-10 flex flex-col gap-1 text-[14px]">
+      <h4 className="text-base font-semibold mb-1">Keterangan:</h4>
+      <p className="text-caption mb-2 font-semibold">
+        Warna aspek: <K a="BB">Berat Badan</K>, <K a="TB">Tinggi Badan</K>,{' '}
+        <K a="LK">Lingkar Kepala</K>, <K a="GIZI">Status Gizi</K>
+      </p>
+      <p><span className="font-semibold">Darurat</span> terdiri dari kondisi: <K a="GIZI">Gizi buruk</K>, <K a="LK">Lingkar kepala mikrosefali</K>, <K a="LK">Lingkar kepala makrosefali</K>, dan <K a="GIZI">Obesitas</K></p>
+      <p><span className="font-semibold">Perlu Intervensi</span> terdiri dari kondisi: <K a="TB">Tinggi badan sangat pendek</K>, <K a="GIZI">Gizi kurang</K>, <K a="BB">Berat badan sangat kurang</K>, dan <K a="GIZI">Gizi lebih</K></p>
+      <p><span className="font-semibold">Waspada</span> terdiri dari kondisi: <K a="BB">Berat badan kurang</K>, <K a="BB">Risiko berat badan lebih</K>, dan <K a="TB">Tinggi badan tinggi</K></p>
+      <p><span className="font-semibold">Normal</span> terdiri dari kondisi: <K a="GIZI">Gizi baik</K>, <K a="LK">Lingkar kepala normal</K>, <K a="TB">Tinggi normal</K>, dan <K a="BB">Berat badan normal</K></p>
+    </div>
+  );
+}
+
 export default function LaporanKondisiAnak() {
   const { user } = useSession();
   const idDesa = user?.id_desa;
@@ -91,17 +107,7 @@ export default function LaporanKondisiAnak() {
   return (
     <Card title="Rekap Tahap Kondisi Anak" className='py-12 px-6'>
       <TahapTabel distribusiTahap={agg.distribusiTahap} />
-      <div className="mt-10 flex flex-col gap-1">
-        <h2 className="text-base font-semibold mb-1">Keterangan:</h2>
-        <p className="text-caption mb-2">
-          Warna aspek: <K a="BB">Berat Badan</K>, <K a="TB">Tinggi Badan</K>,{' '}
-          <K a="LK">Lingkar Kepala</K>, <K a="GIZI">Status Gizi</K>
-        </p>
-        <p><span className="font-semibold">Darurat</span> terdiri dari kondisi: <K a="GIZI">Gizi buruk</K>, <K a="LK">Lingkar kepala mikrosefali</K>, <K a="LK">Lingkar kepala makrosefali</K>, dan <K a="GIZI">Obesitas</K></p>
-        <p><span className="font-semibold">Perlu Intervensi</span> terdiri dari kondisi: <K a="TB">Tinggi badan sangat pendek</K>, <K a="GIZI">Gizi kurang</K>, <K a="BB">Berat badan sangat kurang</K>, dan <K a="GIZI">Gizi lebih</K></p>
-        <p><span className="font-semibold">Waspada</span> terdiri dari kondisi: <K a="BB">Berat badan kurang</K>, <K a="BB">Risiko berat badan lebih</K>, dan <K a="TB">Tinggi badan tinggi</K></p>
-        <p><span className="font-semibold">Normal</span> terdiri dari kondisi: <K a="GIZI">Gizi baik</K>, <K a="LK">Lingkar kepala normal</K>, <K a="TB">Tinggi normal</K>, dan <K a="BB">Berat badan normal</K></p>
-      </div>
+      <KeteranganTahap />
     </Card>
   );
 }

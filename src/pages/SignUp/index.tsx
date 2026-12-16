@@ -90,6 +90,7 @@ export default function SignUp() {
         password_confirmation: values.confirm,
         id_desa: 1,
         id_posyandu: values.posyandu,
+        alamat: values.alamat,
       }),
     onSuccess: () => {
       toast.success("Registrasi berhasil. Silakan masuk.");
