@@ -37,9 +37,14 @@ export function TahapTabel({
       <table className="w-full border-collapse text-charcoal">
         <thead>
           <tr>
-            <th className={`${headCls} bg-primary-600 border-l-0`}>Status</th>
+            <th className={`${headCls} bg-primary-600 border-l-0`}>
+              Status
+            </th>
             <th className={`${headCls} bg-primary-600 ${jumlahBorder('header')}`}>
               Jumlah Balita
+            </th>
+            <th className={`${headCls} bg-primary-600 ${jumlahBorder('header')}`}>
+              %
             </th>
           </tr>
         </thead>
@@ -51,11 +56,15 @@ export function TahapTabel({
             >
               <td className={labelCls}>{r.label}</td>
               <td className={`${cellCls} ${jumlahBorder('cell')}`}>{r.jumlah}</td>
+              <td className={`${cellCls} ${jumlahBorder('cell')}`}>
+                {((r.jumlah/jumlah)*100).toFixed(1)}
+              </td>
             </tr>
           ))}
           <tr className="border-t-2 border-primary-600/40 font-semibold bg-primary-50">
             <td className={labelCls}>Jumlah</td>
             <td className={`${cellCls} ${jumlahBorder('cell')}`}>{jumlah}</td>
+            <td className={`${cellCls} ${jumlahBorder('cell')}`}>{(jumlah/jumlah)*100}</td>
           </tr>
         </tbody>
       </table>

@@ -60,15 +60,8 @@ export function LaporanKaderContent({
         />
       </Card>
 
-      <Card
-        title={
-          <div className="flex flex-wrap items-center justify-between gap-[13px]">
-            <span>Rekap Gizi per Balita</span>
-            {!printMode && rekapActions}
-          </div>
-        }
-        className="mb-[17px]"
-      >
+      {!printMode && rekapActions}
+      <Card title="Rekap Gizi per Balita" className="mb-[17px]">
         {printMode ? (
           <RekapPerBalitaTable data={perBalita} printMode />
         ) : (

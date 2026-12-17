@@ -185,17 +185,17 @@ const FLOWS: Partial<Record<Role, RoleFlow>> = {
       {
         id: 'desa-intro',
         routePattern: '/desa/beranda',
-        title: 'Selamat datang Pemerintah Desa',
+        title: 'Selamat datang Pemerintah Kelurahan',
         description:
-          'Pantau rekap gizi balita se-desa, ekspor laporan, dan kelola acara posyandu.',
+          'Pantau rekap gizi balita se-kelurahan, ekspor laporan, dan kelola acara posyandu.',
       },
       {
         id: 'desa-header',
         routePattern: '/desa/beranda',
         targetSelector: '[data-tour-id="desa-header"]',
-        title: 'Ringkasan Desa',
+        title: 'Ringkasan Kelurahan',
         description:
-          'Header ini menunjukkan nama desa dan memberi konteks halaman rekap yang sedang dibuka.',
+          'Header ini menunjukkan nama kelurahan dan memberi konteks halaman rekap yang sedang dibuka.',
       },
       {
         id: 'desa-export',
@@ -209,9 +209,9 @@ const FLOWS: Partial<Record<Role, RoleFlow>> = {
         id: 'desa-laporan',
         routePattern: '/desa/beranda',
         targetSelector: '[data-tour-id="desa-laporan"]',
-        title: 'Laporan Desa',
+        title: 'Laporan Kelurahan',
         description:
-          'Bagian ini menampilkan statistik gizi, progres per posyandu, dan distribusi total desa.',
+          'Bagian ini menampilkan statistik gizi, progres per posyandu, dan distribusi total kelurahan.',
       },
       {
         id: 'desa-acara',
@@ -248,7 +248,7 @@ const FLOWS: Partial<Record<Role, RoleFlow>> = {
         targetSelector: '[data-tour-id="admin-stats"]',
         title: 'Statistik Ringkas',
         description:
-          'Pantau total desa, posyandu, dan pengguna terdaftar. Klik card untuk masuk ke daftarnya.',
+          'Pantau total kelurahan, posyandu, dan pengguna terdaftar. Klik card untuk masuk ke daftarnya.',
       },
       {
         id: 'admin-dashboard-sidebar',
@@ -259,36 +259,12 @@ const FLOWS: Partial<Record<Role, RoleFlow>> = {
           'Sidebar berisi shortcut ke semua data master. Klik panah untuk ciutkan jika perlu ruang lebih.',
       },
       {
-        id: 'admin-desa-header',
-        routePattern: '/admin/dashboard/desa',
-        targetSelector: '[data-tour-id="admin-desa-header"]',
-        title: 'Kelola Desa',
-        description:
-          'Halaman ini berisi master data desa. Mulai dari sini untuk menambah atau menghapus data desa.',
-      },
-      {
-        id: 'admin-desa-add-button',
-        routePattern: '/admin/dashboard/desa',
-        targetSelector: '[data-tour-id="admin-desa-add-button"]',
-        title: 'Tambah Desa',
-        description:
-          'Klik tombol ini untuk membuka form tambah desa, lalu isi nama dan kata sandi desa baru.',
-      },
-      {
-        id: 'admin-desa-table',
-        routePattern: '/admin/dashboard/desa',
-        targetSelector: '[data-tour-id="admin-desa-table"]',
-        title: 'Daftar Desa',
-        description:
-          'Tabel ini dipakai untuk meninjau desa yang sudah terdaftar dan menghapus yang tidak dipakai.',
-      },
-      {
         id: 'admin-posyandu-header',
         routePattern: '/admin/dashboard/posyandu',
         targetSelector: '[data-tour-id="admin-posyandu-header"]',
         title: 'Kelola Posyandu',
         description:
-          'Master data posyandu per desa. Gunakan halaman ini untuk menambah, mengubah, atau menghapus posyandu.',
+          'Master data posyandu. Gunakan halaman ini untuk menambah, mengubah, atau menghapus posyandu.',
       },
       {
         id: 'admin-posyandu-add-button',
@@ -296,7 +272,7 @@ const FLOWS: Partial<Record<Role, RoleFlow>> = {
         targetSelector: '[data-tour-id="admin-posyandu-add-button"]',
         title: 'Tambah Posyandu',
         description:
-          'Buka form posyandu baru dari tombol ini, lalu pilih desa yang sesuai sebelum menyimpan.',
+          'Buka form posyandu baru dari tombol ini.',
       },
       {
         id: 'admin-posyandu-table',
@@ -304,7 +280,7 @@ const FLOWS: Partial<Record<Role, RoleFlow>> = {
         targetSelector: '[data-tour-id="admin-posyandu-table"]',
         title: 'Daftar Posyandu',
         description:
-          'Periksa tabel untuk melihat alamat, desa terkait, dan aksi edit atau hapus yang tersedia.',
+          'Periksa tabel untuk melihat informasi posyandu dan aksi edit atau hapus yang tersedia.',
       },
       {
         id: 'admin-kader-header',
@@ -328,7 +304,7 @@ const FLOWS: Partial<Record<Role, RoleFlow>> = {
         targetSelector: '[data-tour-id="admin-kader-add-button"]',
         title: 'Tambah Kader',
         description:
-          'Klik tombol ini untuk membuka form registrasi kader, lalu pilih desa, posyandu, dan statusnya.',
+          'Klik tombol ini untuk membuka form registrasi kader, lalu isi datanya dan klik Simpan.',
       },
       {
         id: 'admin-kader-table',
@@ -336,7 +312,7 @@ const FLOWS: Partial<Record<Role, RoleFlow>> = {
         targetSelector: '[data-tour-id="admin-kader-table"]',
         title: 'Daftar Kader',
         description:
-          'Tabel ini membantu Anda meninjau data kader, memeriksa relasi desa-posyandu, dan mengubah akun.',
+          'Tabel ini membantu Anda meninjau data kader, memeriksa relasi posyandu, dan mengubah akun.',
       },
       {
         id: 'admin-tenkes-header',
@@ -352,7 +328,7 @@ const FLOWS: Partial<Record<Role, RoleFlow>> = {
         targetSelector: '[data-tour-id="admin-tenkes-add-button"]',
         title: 'Tambah Tenaga Kesehatan',
         description:
-          'Gunakan tombol ini untuk membuka form registrasi tenaga kesehatan baru dan memilih desa terkait.',
+          'Gunakan tombol ini untuk membuka form registrasi tenaga kesehatan baru.',
       },
       {
         id: 'admin-tenkes-table',
