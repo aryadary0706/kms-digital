@@ -26,7 +26,6 @@ const UserGuidePage = lazy(() => import('../pages/UserGuide'));
 
 // Admin pages — lazy
 const DashboardLayout = lazy(() => import('../components/layout/Dashboard/DashboardLayout'));
-const DesaPage = lazy(() => import('../pages/AdminDashboard/InputDesa'));
 const InputPosyandu = lazy(() => import('../pages/AdminDashboard/InputPosyandu'));
 const RegisterKaderPosyandu = lazy(() => import('../pages/AdminDashboard/RegisterKaderPosyandu'));
 const RegisterTenkes = lazy(() => import('../pages/AdminDashboard/RegisterTenagaKesehatan'));
@@ -83,7 +82,6 @@ export default function AppRoutes() {
       <Route element={<RequireRole allow={['ADMIN']} />}>
         <Route path="/admin/dashboard" element={withSuspense(<DashboardLayout />)}>
           <Route index element={withSuspense(<AdminDashboard />)} />
-          <Route path="desa" element={withSuspense(<DesaPage />)} />
           <Route path="posyandu" element={withSuspense(<InputPosyandu />)} />
           <Route path="kader-posyandu" element={withSuspense(<RegisterKaderPosyandu />)} />
           <Route path="tenaga-kesehatan" element={withSuspense(<RegisterTenkes />)} />
